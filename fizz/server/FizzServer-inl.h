@@ -31,7 +31,8 @@ void FizzServer<ActionMoveVisitor, SM>::newTransportData() {
   if (checkV2Hello_) {
     if (!this->actionProcessing() &&
         looksLikeV2ClientHello(this->transportReadBuf_)) {
-      FIZZ_VLOG(3) << "Attempting fallback due to V2 ClientHello";
+      FIZZ_LOG(INFO) << "Attempting fallback due to V2 ClientHello. "
+                        "This support will be dropped shortly.";
       AttemptVersionFallback fallback;
       fallback.clientHello = this->transportReadBuf_.move();
       return this->addProcessingActions(
