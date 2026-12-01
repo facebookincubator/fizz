@@ -6470,9 +6470,10 @@ TEST_F(ClientProtocolTest, TestEstablishedAppClose) {
         EXPECT_EQ(msg.type, ContentType::alert);
         Buf expectedAlert;
         Error alertErr;
+        Alert closeNotify(AlertDescription::close_notify);
+        closeNotify.level = 0x01;
         EXPECT_EQ(
-            encode(
-                expectedAlert, alertErr, Alert(AlertDescription::close_notify)),
+            encode(expectedAlert, alertErr, Alert(closeNotify)),
             Status::Success);
         EXPECT_TRUE(
             folly::IOBufEqualTo()(msg.fragment, std::move(expectedAlert)));
@@ -6525,9 +6526,10 @@ TEST_F(ClientProtocolTest, TestEstablishedAppCloseImmediate) {
         EXPECT_EQ(msg.type, ContentType::alert);
         Buf expectedAlert;
         Error alertErr;
+        Alert closeNotify(AlertDescription::close_notify);
+        closeNotify.level = 0x01;
         EXPECT_EQ(
-            encode(
-                expectedAlert, alertErr, Alert(AlertDescription::close_notify)),
+            encode(expectedAlert, alertErr, Alert(closeNotify)),
             Status::Success);
         EXPECT_TRUE(
             folly::IOBufEqualTo()(msg.fragment, std::move(expectedAlert)));

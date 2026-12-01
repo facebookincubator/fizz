@@ -562,9 +562,9 @@ TEST_F(ServerProtocolTest, TestAppClose) {
         EXPECT_EQ(msg.type, ContentType::alert);
         Buf encoded;
         Error err;
-        EXPECT_EQ(
-            encode(encoded, err, Alert(AlertDescription::close_notify)),
-            Status::Success);
+        Alert closeNotify(AlertDescription::close_notify);
+        closeNotify.level = 0x01;
+        EXPECT_EQ(encode(encoded, err, Alert(closeNotify)), Status::Success);
         EXPECT_TRUE(folly::IOBufEqualTo()(msg.fragment, encoded));
         content.data = folly::IOBuf::copyBuffer("closenotify");
         return content;
@@ -627,9 +627,9 @@ TEST_F(ServerProtocolTest, TestAppCloseImmediate) {
         EXPECT_EQ(msg.type, ContentType::alert);
         Buf encoded;
         Error err;
-        EXPECT_EQ(
-            encode(encoded, err, Alert(AlertDescription::close_notify)),
-            Status::Success);
+        Alert closeNotify(AlertDescription::close_notify);
+        closeNotify.level = 0x01;
+        EXPECT_EQ(encode(encoded, err, Alert(closeNotify)), Status::Success);
         EXPECT_TRUE(folly::IOBufEqualTo()(msg.fragment, encoded));
         content.data = folly::IOBuf::copyBuffer("closenotify");
         return content;

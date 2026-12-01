@@ -173,6 +173,12 @@ class WriteRecordLayer {
       Aead::AeadOptions options) const = 0;
 
   Status writeAlert(TLSContent& ret, Error& err, Alert&& alert) const {
+    if (alert.description == AlertDescription::close_notify) {
+      // The alert level is meaningless in TLS 1.3, however some other
+      // implementations still treat "fatal" level close_notify alerts
+      // differently, so send them as "warning" level to work around that.
+      alert.level = 0x01;
+    }
     Buf msg;
     FIZZ_RETURN_ON_ERROR(encode(msg, err, std::move(alert)));
     FIZZ_RETURN_ON_ERROR(write(
