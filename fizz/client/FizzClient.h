@@ -56,7 +56,7 @@ class FizzClient : public FizzBase<
       ActionMoveVisitor,
       SM>;
 
-  void startActions(Actions actions);
+  void startActions(Actions&& actions);
 };
 } // namespace client
 } // namespace fizz

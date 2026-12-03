@@ -52,7 +52,7 @@ class FizzServer : public FizzBase<
       ActionMoveVisitor,
       SM>;
 
-  void startActions(AsyncActions actions);
+  void startActions(AsyncActions&& actions);
 
   bool checkV2Hello_{false};
 };

@@ -148,7 +148,7 @@ class TestFizzBase
   ActionMoveVisitor visitor_;
   Aead::AeadOptions readAeadOptions_;
 
-  void startActions(Future<Actions> actions) {
+  void startActions(Future<Actions>&& actions) {
     std::move(actions).then(
         &TestFizzBase::processActions,
         static_cast<

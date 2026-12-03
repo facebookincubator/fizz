@@ -165,8 +165,6 @@ void FizzBase<Derived, ActionMoveVisitor, StateMachine>::
   };
 
   auto* self = static_cast<Derived*>(this);
-  // Every branch passes the state machine's result to startActions as a
-  // prvalue, so it is constructed directly in startActions' by-value parameter.
   while (!actionGuard_ && !inTerminalState() && !paused_) {
     actionGuard_ = folly::DelayedDestruction::DestructorGuard(owner_);
     if (!waitForData_) {

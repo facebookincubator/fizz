@@ -52,7 +52,7 @@ Status FizzClient<ActionMoveVisitor, SM>::getEarlyEkm(
 }
 
 template <typename ActionMoveVisitor, typename SM>
-void FizzClient<ActionMoveVisitor, SM>::startActions(Actions actions) {
+void FizzClient<ActionMoveVisitor, SM>::startActions(Actions&& actions) {
   this->processActions(actions);
 }
 
