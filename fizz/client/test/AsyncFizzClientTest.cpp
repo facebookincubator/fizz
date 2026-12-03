@@ -15,9 +15,9 @@
 #include <fizz/protocol/ech/test/TestUtil.h>
 #include <fizz/protocol/test/Mocks.h>
 #include <folly/io/SocketOptionMap.h>
-#include <folly/io/async/test/AsyncSocketTest.h>
 #include <folly/io/async/testing/MockAsyncSocket.h>
 #include <folly/io/async/testing/MockAsyncTransport.h>
+#include <folly/io/async/testing/TestServerSocket.h>
 
 namespace fizz {
 namespace client {
@@ -487,7 +487,7 @@ TEST_F(AsyncFizzClientTest, TestSocketConnect) {
       new AsyncFizzClientT<MockClientStateMachineInstance>(&evb, context_));
 
   machine_ = MockClientStateMachineInstance::instance;
-  auto server = std::make_unique<TestServer>();
+  auto server = std::make_unique<TestServerSocket>();
   EXPECT_CALL(cb, _preConnect(_)).Times(1);
   EXPECT_CALL(*machine_, _processConnect(_, _, _, _, _, _, _)).WillOnce([]() {
     return detail::actions(ReportHandshakeSuccess(), WaitForData());
