@@ -167,7 +167,7 @@ class FizzBase {
  protected:
   void processActions(typename StateMachine::CompletedActions& actions);
 
-  void addProcessingActions(typename StateMachine::ProcessingActions actions);
+  void addProcessingActions(typename StateMachine::ProcessingActions&& actions);
 
   virtual void visitActions(
       typename StateMachine::CompletedActions& actions) = 0;

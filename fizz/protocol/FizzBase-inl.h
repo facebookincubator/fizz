@@ -143,7 +143,7 @@ void FizzBase<Derived, ActionMoveVisitor, StateMachine>::processActions(
 
 template <typename Derived, typename ActionMoveVisitor, typename StateMachine>
 void FizzBase<Derived, ActionMoveVisitor, StateMachine>::addProcessingActions(
-    typename StateMachine::ProcessingActions actions) {
+    typename StateMachine::ProcessingActions&& actions) {
   FIZZ_DCHECK(!actionGuard_);
 
   actionGuard_ = folly::DelayedDestruction::DestructorGuard(owner_);
