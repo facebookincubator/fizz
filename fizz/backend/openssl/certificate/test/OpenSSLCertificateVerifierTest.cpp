@@ -255,6 +255,34 @@ TEST_F(OpenSSLCertificateVerifierTest, TestVerifyWithExpiredLeafTooNew) {
       AlertDescription::certificate_expired);
 }
 
+class MockOpenSSLCertificateVerifier : public OpenSSLCertificateVerifier {
+ public:
+  explicit MockOpenSSLCertificateVerifier(folly::ssl::X509StoreUniquePtr store)
+      : OpenSSLCertificateVerifier(
+            VerificationContext::Client,
+            std::move(store),
+            CertificateAuthorities{}) {}
+
+  MOCK_METHOD(void, prepareStoreCtx, (X509_STORE_CTX*), (const, override));
+};
+
+TEST_F(OpenSSLCertificateVerifierTest, PrepareStoreCtxRunsBeforeVerify) {
+  auto selfsigned = createCert("self", false, nullptr, KeyType::P256);
+  MockOpenSSLCertificateVerifier verifier{
+      folly::ssl::X509StoreUniquePtr(X509_STORE_new())};
+  EXPECT_CALL(verifier, prepareStoreCtx(NotNull()))
+      .WillOnce([](X509_STORE_CTX* ctx) {
+        X509_STORE_CTX_set_verify_cb(
+            ctx,
+            &OpenSSLCertificateVerifierTest::allowSelfSignedLeafCertCallback);
+      });
+  Error err;
+  std::shared_ptr<const Cert> verifiedCert;
+  EXPECT_EQ(
+      verifier.verify(verifiedCert, err, {getPeerCert(selfsigned)}),
+      Status::Success);
+}
+
 #if !FIZZ_CERTIFICATE_USE_OPENSSL_CERT
 TEST_F(OpenSSLCertificateVerifierTest, VerifyWithForeignPeerCertImpl) {
   // Under this configuration, `getX509()` is not guaranteed to be part of the

@@ -40,6 +40,15 @@ class OpenSSLCertificateVerifier : public CertificateVerifier {
   static Status
   createAuthorities(CertificateAuthorities& ret, Error& err, X509_STORE* store);
 
+  /**
+   * `prepareStoreCtx` is invoked after the per-verification operation
+   * X509_STORE_CTX is created and initially configured, prior to the actual
+   * verification call.
+   *
+   * @param ctx (Borrowed) The store context about to be verified.
+   */
+  virtual void prepareStoreCtx(X509_STORE_CTX* /* ctx */) const {}
+
  public:
   using X509VerifyCallback = int (*)(int, X509_STORE_CTX*);
 

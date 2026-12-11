@@ -205,6 +205,8 @@ Status OpenSSLCertificateVerifier::verifyWithX509StoreCtx(
     return err.error("failed to apply verification parameters");
   }
 
+  prepareStoreCtx(ctx.get());
+
   int result = 0;
   // if openssl is not built with TSAN then we can get a TSAN false positive
   // when calling X509_verify_cert from multiple threads
