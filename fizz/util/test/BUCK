@@ -14,6 +14,7 @@ fizz_cpp_unittest(
         "fbsource//xplat/fizz/server:cert_manager",
         "fbsource//xplat/fizz/server:ticket_types",
         "fbsource//xplat/fizz/util:fizz_util",
+        "fbsource//xplat/fizz/util:parse",
         "fbsource//xplat/folly:file_util",
         "fbsource//xplat/folly/portability:gtest",
         "fbsource//xplat/folly/testing:test_util",

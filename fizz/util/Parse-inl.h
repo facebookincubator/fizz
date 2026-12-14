@@ -7,6 +7,8 @@
  */
 
 #include <fizz/record/Types.h>
+#include <folly/String.h>
+#include <algorithm>
 #include <map>
 
 namespace fizz {
@@ -95,5 +97,29 @@ parse(CertificateCompressionAlgorithm& ret, Error& err, folly::StringPiece s) {
 
   return err.error(
       folly::to<std::string>("Unknown compression algorithm: ", s));
+}
+
+template <class T>
+inline Status
+parseList(std::vector<T>& ret, Error& err, folly::StringPiece csv) {
+  if (csv.empty()) {
+    return err.error("Empty entry in algorithm list");
+  }
+  std::vector<folly::StringPiece> tokens;
+  folly::split(',', csv, tokens, /*ignoreEmpty=*/false);
+  std::vector<T> parsed;
+  for (auto token : tokens) {
+    token = folly::trimWhitespace(token);
+    if (token.empty()) {
+      return err.error("Empty entry in algorithm list");
+    }
+    T val{};
+    FIZZ_RETURN_ON_ERROR(parse(val, err, token));
+    if (std::find(parsed.begin(), parsed.end(), val) == parsed.end()) {
+      parsed.push_back(val);
+    }
+  }
+  ret = std::move(parsed);
+  return Status::Success;
 }
 } // namespace fizz

@@ -16,6 +16,7 @@
 #include <fizz/server/DefaultCertManager.h>
 #include <fizz/server/TicketTypes.h>
 #include <fizz/util/FizzUtil.h>
+#include <fizz/util/Parse.h>
 #include <folly/FileUtil.h>
 #include <folly/testing/TestUtil.h>
 
@@ -210,6 +211,34 @@ TEST(UtilTest, createKeyExchangeFromBuf) {
     EXPECT_EQ(kex->getKeyShare(keyShare, err), Status::Success);
     EXPECT_EQ(keyShare->computeChainDataLength(), 65);
   }
+}
+
+TEST(UtilTest, ParseListTrimsDedupsAndRejectsInvalid) {
+  std::vector<SignatureScheme> schemes;
+  Error err;
+  ASSERT_EQ(
+      parseList(
+          schemes,
+          err,
+          "ecdsa_secp384r1_sha384, rsa_pss_sha256, rsa_pss_sha256, mldsa65\n"),
+      Status::Success);
+  const std::vector<SignatureScheme> expected{
+      SignatureScheme::ecdsa_secp384r1_sha384,
+      SignatureScheme::rsa_pss_sha256,
+      SignatureScheme::mldsa65};
+  EXPECT_EQ(schemes, expected);
+
+  EXPECT_EQ(
+      parseList(schemes, err, "ecdsa_secp384r1_sha384,bogus"), Status::Fail);
+  EXPECT_EQ(parseList(schemes, err, "ecdsa_secp384r1_sha384,"), Status::Fail);
+  EXPECT_EQ(parseList(schemes, err, ",ecdsa_secp384r1_sha384"), Status::Fail);
+  EXPECT_EQ(
+      parseList(schemes, err, "ecdsa_secp384r1_sha384,,rsa_pss_sha256"),
+      Status::Fail);
+  EXPECT_EQ(parseList(schemes, err, "   "), Status::Fail);
+  EXPECT_EQ(parseList(schemes, err, ","), Status::Fail);
+  EXPECT_EQ(parseList(schemes, err, ""), Status::Fail);
+  EXPECT_EQ(schemes, expected);
 }
 
 } // namespace test

@@ -58,6 +58,7 @@ fizz_cpp_library(
     exported_deps = [
         "fbsource//xplat/fizz/record:record",
         "fbsource//xplat/folly:range",
+        "fbsource//xplat/folly:string",
     ],
 )
 
