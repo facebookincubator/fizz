@@ -30,7 +30,7 @@
 #include <folly/futures/Future.h>
 #include <folly/io/async/AsyncServerSocket.h>
 #include <folly/io/async/AsyncSocket.h>
-#include <folly/test/TestUtils.h>
+#include <folly/testing/TestUtils.h>
 
 using namespace ::testing;
 using namespace fizz;

@@ -17,7 +17,7 @@
 #include <fizz/backend/openssl/OpenSSL.h>
 #include <fizz/crypto/aead/Aead.h>
 #include <fizz/experimental/ktls/KTLS.h>
-#include <folly/test/TestUtils.h>
+#include <folly/testing/TestUtils.h>
 #include <linux/tls.h>
 
 using namespace testing;
