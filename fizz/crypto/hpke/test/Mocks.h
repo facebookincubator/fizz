@@ -10,6 +10,7 @@
 
 #include <fizz/crypto/aead/Aead.h>
 #include <fizz/crypto/hpke/Context.h>
+#include <fizz/crypto/hpke/KEM.h>
 #include <folly/portability/GMock.h>
 
 namespace fizz {
@@ -166,6 +167,34 @@ class MockHpkeContext : public HpkeContext {
   }
 
   MOCK_METHOD0(getExporterSecret, std::unique_ptr<folly::IOBuf>());
+};
+
+class MockKEM : public KEM {
+ public:
+  MOCK_METHOD(
+      Status,
+      encap,
+      (EncapResult & ret, Error& err, folly::ByteRange pkR),
+      (override));
+  MOCK_METHOD(
+      Status,
+      decap,
+      (std::unique_ptr<folly::IOBuf> & ret, Error& err, folly::ByteRange enc),
+      (override));
+  MOCK_METHOD(Status, getKEMId, (KEMId & ret, Error& err), (const, override));
+  MOCK_METHOD(
+      Status,
+      authEncap,
+      (EncapResult & ret, Error& err, folly::ByteRange pkR),
+      (override));
+  MOCK_METHOD(
+      Status,
+      authDecap,
+      (std::unique_ptr<folly::IOBuf> & ret,
+       Error& err,
+       folly::ByteRange enc,
+       folly::ByteRange pkS),
+      (override));
 };
 
 } // namespace test

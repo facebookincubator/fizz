@@ -2269,6 +2269,117 @@ TEST(HpkeTest, TestKeySchedule) {
   }
 }
 
+SetupParam getSetupParamWithKEM(
+    std::unique_ptr<KEM> kem,
+    const Params& testParam) {
+  std::unique_ptr<folly::IOBuf> suiteId;
+  Error err;
+  FIZZ_THROW_ON_ERROR(
+      generateHpkeSuiteId(
+          suiteId, err, testParam.group, testParam.hash, testParam.suite),
+      err);
+  return SetupParam{
+      std::move(kem),
+      getCipher(testParam.suite),
+      genHKDF(testParam.hash),
+      std::move(suiteId)};
+}
+
+TEST(HpkeTest, TestSetupUsesSharedSecretFromKEM) {
+  // RFC 9180 A.1.1: Base mode, DHKEM(X25519), HKDF-SHA256, AES-128-GCM.
+  const auto& testParam = HPKETestCases.front();
+  auto encapKem = std::make_unique<MockKEM>();
+  EXPECT_CALL(*encapKem, encap(::testing::_, ::testing::_, ::testing::_))
+      .WillOnce([&](KEM::EncapResult& ret, Error& /* err */, folly::ByteRange) {
+        ret = KEM::EncapResult{
+            toIOBuf(testParam.sharedSecret), toIOBuf(testParam.pkE)};
+        return Status::Success;
+      });
+  auto decapKem = std::make_unique<MockKEM>();
+  EXPECT_CALL(*decapKem, decap(::testing::_, ::testing::_, ::testing::_))
+      .WillOnce([&](std::unique_ptr<folly::IOBuf>& ret,
+                    Error& /* err */,
+                    folly::ByteRange) {
+        ret = toIOBuf(testParam.sharedSecret);
+        return Status::Success;
+      });
+
+  Error err;
+  SetupResult setupResult;
+  ASSERT_EQ(
+      setupWithEncap(
+          setupResult,
+          err,
+          Mode::Base,
+          toIOBuf(testParam.pkR)->coalesce(),
+          toIOBuf(testParam.info),
+          folly::none,
+          getSetupParamWithKEM(std::move(encapKem), testParam)),
+      Status::Success);
+  std::unique_ptr<HpkeContext> decryptContext;
+  ASSERT_EQ(
+      setupWithDecap(
+          decryptContext,
+          err,
+          Mode::Base,
+          setupResult.enc->coalesce(),
+          folly::none,
+          toIOBuf(testParam.info),
+          folly::none,
+          getSetupParamWithKEM(std::move(decapKem), testParam)),
+      Status::Success);
+
+  const auto expectedExporterSecret = toIOBuf(testParam.exporterSecret);
+  EXPECT_TRUE(folly::IOBufEqualTo()(setupResult.enc, toIOBuf(testParam.pkE)));
+  EXPECT_TRUE(
+      folly::IOBufEqualTo()(
+          setupResult.context->getExporterSecret(), expectedExporterSecret));
+  EXPECT_TRUE(
+      folly::IOBufEqualTo()(
+          decryptContext->getExporterSecret(), expectedExporterSecret));
+}
+
+TEST(HpkeTest, TestAuthModeUsesAuthEncapAndAuthDecap) {
+  const auto& testParam = HPKETestCases.front();
+  auto encapKem = std::make_unique<MockKEM>();
+  EXPECT_CALL(*encapKem, encap(::testing::_, ::testing::_, ::testing::_))
+      .Times(0);
+  EXPECT_CALL(*encapKem, authEncap(::testing::_, ::testing::_, ::testing::_))
+      .WillOnce(::testing::Return(Status::Fail));
+  auto decapKem = std::make_unique<MockKEM>();
+  EXPECT_CALL(*decapKem, decap(::testing::_, ::testing::_, ::testing::_))
+      .Times(0);
+  EXPECT_CALL(
+      *decapKem,
+      authDecap(::testing::_, ::testing::_, ::testing::_, ::testing::_))
+      .WillOnce(::testing::Return(Status::Fail));
+  const auto pkR = toIOBuf(testParam.pkR);
+
+  Error err;
+  SetupResult setupResult;
+  const auto encapStatus = setupWithEncap(
+      setupResult,
+      err,
+      Mode::Auth,
+      pkR->coalesce(),
+      toIOBuf(testParam.info),
+      folly::none,
+      getSetupParamWithKEM(std::move(encapKem), testParam));
+  std::unique_ptr<HpkeContext> decryptContext;
+  const auto decapStatus = setupWithDecap(
+      decryptContext,
+      err,
+      Mode::Auth,
+      pkR->coalesce(),
+      pkR->coalesce(),
+      toIOBuf(testParam.info),
+      folly::none,
+      getSetupParamWithKEM(std::move(decapKem), testParam));
+
+  EXPECT_EQ(encapStatus, Status::Fail);
+  EXPECT_EQ(decapStatus, Status::Fail);
+}
+
 } // namespace test
 } // namespace hpke
 } // namespace fizz

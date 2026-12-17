@@ -10,7 +10,10 @@
 
 #include <fizz/crypto/aead/Aead.h>
 #include <fizz/crypto/hpke/Context.h>
+// TODO: Update callers to include and instantiate their concrete KEM, then
+// remove this include and the exported DHKEM dependency.
 #include <fizz/crypto/hpke/DHKEM.h>
+#include <fizz/crypto/hpke/KEM.h>
 
 namespace fizz {
 namespace hpke {
@@ -83,7 +86,7 @@ struct SetupResult {
 };
 
 struct SetupParam {
-  std::unique_ptr<DHKEM> dhkem;
+  std::unique_ptr<KEM> kem;
   std::unique_ptr<Aead> cipher;
   std::unique_ptr<fizz::hpke::Hkdf> hkdf;
   std::unique_ptr<folly::IOBuf> suiteId;

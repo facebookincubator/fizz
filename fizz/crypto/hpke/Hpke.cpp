@@ -125,15 +125,15 @@ Status setupWithEncap(
     std::unique_ptr<folly::IOBuf> info,
     folly::Optional<PskInputs> pskInputs,
     SetupParam param) {
-  DHKEM::EncapResult encapResult;
+  KEM::EncapResult encapResult;
   switch (mode) {
     case Mode::Auth:
     case Mode::AuthPsk:
-      FIZZ_RETURN_ON_ERROR(param.dhkem->authEncap(encapResult, err, pkR));
+      FIZZ_RETURN_ON_ERROR(param.kem->authEncap(encapResult, err, pkR));
       break;
     case Mode::Base:
     case Mode::Psk:
-      FIZZ_RETURN_ON_ERROR(param.dhkem->encap(encapResult, err, pkR));
+      FIZZ_RETURN_ON_ERROR(param.kem->encap(encapResult, err, pkR));
       break;
   }
 
@@ -167,12 +167,11 @@ Status setupWithDecap(
   switch (mode) {
     case Mode::Auth:
     case Mode::AuthPsk:
-      FIZZ_RETURN_ON_ERROR(
-          param.dhkem->authDecap(sharedSecret, err, enc, *pkS));
+      FIZZ_RETURN_ON_ERROR(param.kem->authDecap(sharedSecret, err, enc, *pkS));
       break;
     case Mode::Base:
     case Mode::Psk:
-      FIZZ_RETURN_ON_ERROR(param.dhkem->decap(sharedSecret, err, enc));
+      FIZZ_RETURN_ON_ERROR(param.kem->decap(sharedSecret, err, enc));
       break;
   }
   KeyScheduleParams keyScheduleParams{

@@ -112,5 +112,6 @@ fizz_cpp_library(
         "fbsource//xplat/fizz/crypto/aead:aead",
         ":context",
         ":dhkem",
+        ":kem",
     ],
 )

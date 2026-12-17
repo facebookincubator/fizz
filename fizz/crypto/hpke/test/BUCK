@@ -54,6 +54,7 @@ fizz_cpp_library(
     exported_deps = [
         "fbsource//xplat/fizz/crypto/aead:aead",
         "fbsource//xplat/fizz/crypto/hpke:context",
+        "fbsource//xplat/fizz/crypto/hpke:kem",
         "fbsource//xplat/folly/portability:gmock",
     ],
 )
