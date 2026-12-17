@@ -818,7 +818,7 @@ static void validateGroups(const std::vector<KeyShareEntry>& client_shares) {
 static std::tuple<NamedGroup, Optional<Buf>> negotiateGroup(
     ProtocolVersion /*version*/,
     const ClientHello& chlo,
-    const std::vector<NamedGroup>& supportedGroups) {
+    const std::vector<std::vector<NamedGroup>>& groupPreferences) {
   folly::Optional<SupportedGroups> groups;
   Error err;
   FIZZ_THROW_ON_ERROR(
@@ -826,7 +826,7 @@ static std::tuple<NamedGroup, Optional<Buf>> negotiateGroup(
   if (!groups) {
     throw FizzException("no named groups", AlertDescription::missing_extension);
   }
-  auto group = negotiate(supportedGroups, groups->named_group_list);
+  auto group = negotiate(groupPreferences, groups->named_group_list);
   if (!group) {
     throw FizzException("no group match", AlertDescription::handshake_failure);
   }

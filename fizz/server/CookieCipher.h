@@ -60,7 +60,7 @@ CookieState getCookieState(
     const Factory& factory,
     const std::vector<ProtocolVersion>& supportedVersions,
     const std::vector<std::vector<CipherSuite>>& supportedCiphers,
-    const std::vector<NamedGroup>& supportedGroups,
+    const std::vector<std::vector<NamedGroup>>& groupPreferences,
     const ClientHello& chlo,
     Buf appToken);
 } // namespace server

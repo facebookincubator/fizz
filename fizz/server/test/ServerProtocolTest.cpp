@@ -4874,6 +4874,48 @@ TEST_F(ServerProtocolTest, TestClientHelloFullHandshake) {
   expectActions<MutateState, WriteToSocket, SecretAvailable>(actions);
 }
 
+TEST(FizzServerContextTest, FlatSupportedGroupsBecomeSingletonTiers) {
+  FizzServerContext context;
+  context.setSupportedGroups({{NamedGroup::x25519, NamedGroup::secp256r1}});
+  context.setSupportedGroups({NamedGroup::secp256r1, NamedGroup::x25519});
+  const std::vector<std::vector<NamedGroup>> strictPreferences = {
+      {NamedGroup::secp256r1}, {NamedGroup::x25519}};
+  EXPECT_EQ(context.getSupportedGroups(), strictPreferences);
+}
+
+TEST(FizzServerContextTest, SupportedGroupsBraceOverloads) {
+  FizzServerContext context;
+  context.setSupportedGroups({{}, {NamedGroup::x25519}});
+  const std::vector<std::vector<NamedGroup>> preferences = {
+      {}, {NamedGroup::x25519}};
+  EXPECT_EQ(context.getSupportedGroups(), preferences);
+
+  context.setSupportedGroups({});
+  EXPECT_TRUE(context.getSupportedGroups().empty());
+}
+
+TEST_F(ServerProtocolTest, TestClientHelloEqualGroupPreferences) {
+  context_->setSupportedGroups({{NamedGroup::secp256r1, NamedGroup::x25519}});
+  setUpExpectingClientHello();
+  fizz::Param param = TestMessages::clientHello();
+  auto actions = getActions(detail::processEvent(state_, param));
+  expectActions<MutateState, WriteToSocket, SecretAvailable>(actions);
+  processStateMutations(actions);
+  EXPECT_EQ(state_.group(), NamedGroup::x25519);
+}
+
+TEST_F(ServerProtocolTest, TestClientHelloHigherGroupPreferenceTier) {
+  context_->setSupportedGroups(
+      {{NamedGroup::secp256r1}, {NamedGroup::x25519, NamedGroup::secp384r1}});
+  setUpExpectingClientHello();
+  fizz::Param param = TestMessages::clientHello();
+  auto actions = getActions(detail::processEvent(state_, param));
+  expectActions<MutateState, WriteToSocket>(actions);
+  processStateMutations(actions);
+  EXPECT_EQ(state_.group(), NamedGroup::secp256r1);
+  EXPECT_EQ(state_.keyExchangeType(), KeyExchangeType::HelloRetryRequest);
+}
+
 TEST_F(ServerProtocolTest, TestClientHelloPsk) {
   context_->setSupportedPskModes({PskKeyExchangeMode::psk_ke});
   setUpExpectingClientHello();

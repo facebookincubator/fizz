@@ -74,7 +74,7 @@ TEST_F(GetCookieStateTest, TestBasic) {
       factory_,
       {TestProtocolVersion},
       {{CipherSuite::TLS_AES_128_GCM_SHA256}},
-      {NamedGroup::x25519},
+      {{NamedGroup::x25519}},
       TestMessages::clientHello(),
       folly::IOBuf::copyBuffer("token"));
   EXPECT_EQ(state.version, TestProtocolVersion);
@@ -95,7 +95,7 @@ TEST_F(GetCookieStateTest, TestNoVersion) {
           factory_,
           {TestProtocolVersion},
           {{CipherSuite::TLS_AES_128_GCM_SHA256}},
-          {NamedGroup::x25519},
+          {{NamedGroup::x25519}},
           chlo,
           folly::IOBuf::copyBuffer("token")),
       std::runtime_error);
@@ -107,7 +107,7 @@ TEST_F(GetCookieStateTest, TestVersionMismatch) {
           factory_,
           {ProtocolVersion::tls_1_2},
           {{CipherSuite::TLS_AES_128_GCM_SHA256}},
-          {NamedGroup::x25519},
+          {{NamedGroup::x25519}},
           TestMessages::clientHello(),
           folly::IOBuf::copyBuffer("token")),
       std::runtime_error);
@@ -126,7 +126,7 @@ TEST_F(GetCookieStateTest, TestCipherNegotiate) {
       {TestProtocolVersion},
       {{CipherSuite::TLS_AES_256_GCM_SHA384},
        {CipherSuite::TLS_AES_128_GCM_SHA256}},
-      {NamedGroup::x25519},
+      {{NamedGroup::x25519}},
       TestMessages::clientHello(),
       folly::IOBuf::copyBuffer("token"));
   EXPECT_EQ(state.cipher, CipherSuite::TLS_AES_256_GCM_SHA384);
@@ -145,7 +145,7 @@ TEST_F(GetCookieStateTest, TestCipherNegotiateTie) {
       {TestProtocolVersion},
       {{CipherSuite::TLS_AES_256_GCM_SHA384,
         CipherSuite::TLS_AES_128_GCM_SHA256}},
-      {NamedGroup::x25519},
+      {{NamedGroup::x25519}},
       TestMessages::clientHello(),
       folly::IOBuf::copyBuffer("token"));
   EXPECT_EQ(state.cipher, CipherSuite::TLS_AES_128_GCM_SHA256);
@@ -157,7 +157,7 @@ TEST_F(GetCookieStateTest, TestCipherMismatch) {
           factory_,
           {TestProtocolVersion},
           {{}},
-          {NamedGroup::x25519},
+          {{NamedGroup::x25519}},
           TestMessages::clientHello(),
           folly::IOBuf::copyBuffer("token")),
       std::runtime_error);
@@ -168,7 +168,7 @@ TEST_F(GetCookieStateTest, TestGroupNotSent) {
       factory_,
       {TestProtocolVersion},
       {{CipherSuite::TLS_AES_128_GCM_SHA256}},
-      {NamedGroup::secp256r1},
+      {{NamedGroup::secp256r1}},
       TestMessages::clientHello(),
       folly::IOBuf::copyBuffer("token"));
   EXPECT_EQ(*state.group, NamedGroup::secp256r1);
@@ -182,7 +182,7 @@ TEST_F(GetCookieStateTest, TestNoGroups) {
       factory_,
       {TestProtocolVersion},
       {{CipherSuite::TLS_AES_128_GCM_SHA256}},
-      {NamedGroup::x25519},
+      {{NamedGroup::x25519}},
       chlo,
       folly::IOBuf::copyBuffer("token"));
   EXPECT_FALSE(state.group.has_value());
@@ -196,7 +196,7 @@ TEST_F(GetCookieStateTest, TestNoKeyShare) {
           factory_,
           {TestProtocolVersion},
           {{CipherSuite::TLS_AES_128_GCM_SHA256}},
-          {NamedGroup::x25519},
+          {{NamedGroup::x25519}},
           chlo,
           folly::IOBuf::copyBuffer("token")),
       std::runtime_error);

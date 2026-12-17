@@ -53,7 +53,7 @@ Buf getStatelessHelloRetryRequest(
 }
 
 static folly::Optional<NamedGroup> getHrrGroup(
-    const std::vector<NamedGroup>& supportedGroups,
+    const std::vector<std::vector<NamedGroup>>& groupPreferences,
     const ClientHello& chlo) {
   folly::Optional<SupportedGroups> groupsExt;
   Error err;
@@ -66,7 +66,7 @@ static folly::Optional<NamedGroup> getHrrGroup(
   // Group is negotiated solely based on supported groups, without considering
   // which shares were sent.
   auto negotiatedGroup =
-      negotiate(supportedGroups, groupsExt->named_group_list);
+      negotiate(groupPreferences, groupsExt->named_group_list);
   if (!negotiatedGroup) {
     // We will deal with any supported group mismatch at the full handshake.
     return folly::none;
@@ -93,7 +93,7 @@ CookieState getCookieState(
     const Factory& factory,
     const std::vector<ProtocolVersion>& supportedVersions,
     const std::vector<std::vector<CipherSuite>>& supportedCiphers,
-    const std::vector<NamedGroup>& supportedGroups,
+    const std::vector<std::vector<NamedGroup>>& groupPreferences,
     const ClientHello& chlo,
     Buf appToken) {
   folly::Optional<SupportedVersions> clientVersions;
@@ -114,7 +114,7 @@ CookieState getCookieState(
     throw std::runtime_error("cipher mismatch");
   }
 
-  auto group = getHrrGroup(supportedGroups, chlo);
+  auto group = getHrrGroup(groupPreferences, chlo);
 
   CookieState state;
   state.version = *version;

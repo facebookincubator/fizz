@@ -100,6 +100,15 @@ TEST_F(AeadCookieCipherTest, TestGetRetryGroup) {
   EXPECT_EQ(hexlify(msg.data->coalesce()), retryGroup);
 }
 
+TEST_F(AeadCookieCipherTest, TestGetRetryEqualGroupPreferences) {
+  useMockRandom();
+  context_->setSupportedGroups({{NamedGroup::secp256r1, NamedGroup::x25519}});
+  auto res = cipher_->getTokenOrRetry(
+      getClientHello(nullptr), folly::IOBuf::copyBuffer("test"));
+  auto msg = std::move(std::get<StatelessHelloRetryRequest>(res));
+  EXPECT_EQ(hexlify(msg.data->coalesce()), retry);
+}
+
 TEST_F(AeadCookieCipherTest, TestGetToken) {
   auto res = cipher_->getTokenOrRetry(
       getClientHello(toIOBuf(testCookie)), folly::IOBuf::copyBuffer("xx"));

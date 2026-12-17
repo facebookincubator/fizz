@@ -19,6 +19,7 @@
 #include <fizz/server/ReplayCache.h>
 #include <fizz/server/TicketCipher.h>
 
+#include <initializer_list>
 #include <utility>
 
 namespace fizz {
@@ -107,11 +108,35 @@ class FizzServerContext {
   }
 
   /**
-   * Set the supported named groups, in preference order.
+   * Set the supported named groups in strict server preference order.
    */
   void setSupportedGroups(std::vector<NamedGroup> groups) {
-    supportedGroups_ = std::move(groups);
+    std::vector<std::vector<NamedGroup>> tiers;
+    tiers.reserve(groups.size());
+    for (auto group : groups) {
+      tiers.push_back({group});
+    }
+    setSupportedGroups(std::move(tiers));
   }
+
+  /**
+   * Set the supported named groups in server preference tiers, most preferred
+   * first. Within a tier, the client's supported_groups order breaks ties.
+   */
+  void setSupportedGroups(
+      std::vector<std::vector<NamedGroup>> groupPreferences) {
+    supportedGroups_ = std::move(groupPreferences);
+  }
+
+  // Disambiguate nested brace lists and the empty list from a flat vector.
+  void setSupportedGroups(
+      std::initializer_list<std::initializer_list<NamedGroup>>
+          groupPreferences) {
+    setSupportedGroups(
+        std::vector<std::vector<NamedGroup>>(
+            groupPreferences.begin(), groupPreferences.end()));
+  }
+
   const auto& getSupportedGroups() const {
     return supportedGroups_;
   }
@@ -415,13 +440,13 @@ class FizzServerContext {
       SignatureScheme::ecdsa_secp384r1_sha384,
       SignatureScheme::ecdsa_secp521r1_sha512,
       SignatureScheme::rsa_pss_sha256};
-  std::vector<NamedGroup> supportedGroups_ = {
+  std::vector<std::vector<NamedGroup>> supportedGroups_ = {
 #if FIZZ_HAVE_OQS && defined(OQS_ENABLE_KEM_ml_kem_768) && \
     OQS_ENABLE_KEM_ml_kem_768
-      NamedGroup::X25519MLKEM768,
+      {NamedGroup::X25519MLKEM768},
 #endif
-      NamedGroup::x25519,
-      NamedGroup::secp256r1};
+      {NamedGroup::x25519},
+      {NamedGroup::secp256r1}};
   std::vector<PskKeyExchangeMode> supportedPskModes_ = {
       PskKeyExchangeMode::psk_dhe_ke,
       PskKeyExchangeMode::psk_ke};
