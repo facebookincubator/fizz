@@ -50,6 +50,20 @@ fizz_cpp_library(
         "fbsource//xplat/fizz/crypto/exchange:key_exchange",
         "fbsource//xplat/fizz/record:record",
         ":hkdf",
+        ":kem",
+        ":types",
+    ],
+)
+
+fizz_cpp_library(
+    name = "kem",
+    headers = [
+        "KEM.h",
+    ],
+    exported_deps = [
+        "fbsource//xplat/fizz/util:status",
+        "fbsource//xplat/folly:range",
+        "fbsource//xplat/folly/io:iobuf",
         ":types",
     ],
 )

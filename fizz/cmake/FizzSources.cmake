@@ -172,6 +172,7 @@ set(
         crypto/hpke/DHKEM.h
         crypto/hpke/Hkdf.h
         crypto/hpke/Hpke.h
+        crypto/hpke/KEM.h
         crypto/hpke/Types.h
         crypto/hpke/Utils.h
         experimental/batcher/Batcher.h
