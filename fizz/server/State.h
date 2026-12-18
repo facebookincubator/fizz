@@ -100,6 +100,15 @@ class State {
   }
 
   /**
+   * The signature scheme the client used in its CertificateVerify, if client
+   * authentication was performed during this handshake. Not set on resumed
+   * connections, since no CertificateVerify is exchanged.
+   */
+  folly::Optional<SignatureScheme> clientAuthSigScheme() const {
+    return clientAuthSigScheme_;
+  }
+
+  /**
    * Protocol version negotiated on this connection.
    */
   folly::Optional<ProtocolVersion> version() const {
@@ -354,6 +363,9 @@ class State {
   auto& clientCert() {
     return clientCert_;
   }
+  auto& clientAuthSigScheme() {
+    return clientAuthSigScheme_;
+  }
   auto& serverCertCompAlgo() {
     return serverCertCompAlgo_;
   }
@@ -453,6 +465,7 @@ class State {
 
   std::shared_ptr<const Cert> serverCert_;
   std::shared_ptr<const Cert> clientCert_;
+  folly::Optional<SignatureScheme> clientAuthSigScheme_;
   folly::Optional<CertificateCompressionAlgorithm> serverCertCompAlgo_;
 
   folly::Optional<std::vector<std::shared_ptr<const PeerCert>>>

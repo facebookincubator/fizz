@@ -504,6 +504,9 @@ class HandshakeTest : public Test {
     EXPECT_TRUE(
         certsMatch(server_->getState().clientCert(), expected_.clientCert));
     EXPECT_EQ(
+        server_->getState().clientAuthSigScheme(),
+        client_->getState().clientAuthSigScheme());
+    EXPECT_EQ(
         client_->getState().serverCertCompAlgo(), expected_.serverCertCompAlgo);
     EXPECT_EQ(
         server_->getState().serverCertCompAlgo(), expected_.serverCertCompAlgo);

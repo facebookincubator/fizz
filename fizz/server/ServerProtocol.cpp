@@ -2725,9 +2725,11 @@ Status EventHandler<
       err);
 
   ret = actions(
-      MutateState([cert = std::move(newCert)](State& newState) mutable {
+      MutateState([cert = std::move(newCert),
+                   sigScheme = certVerify.algorithm](State& newState) mutable {
         newState.unverifiedCertChain() = folly::none;
         newState.clientCert() = std::move(cert);
+        newState.clientAuthSigScheme() = sigScheme;
       }),
       MutateState(&Transition<StateEnum::ExpectingFinished>));
   return Status::Success;

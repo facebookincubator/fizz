@@ -7333,7 +7333,7 @@ TEST_F(ServerProtocolTest, TestCertificateVerifyNoVerifier) {
   EXPECT_CALL(
       *clientLeafCert_,
       _verify(
-          SignatureScheme::ecdsa_secp256r1_sha256,
+          SignatureScheme::rsa_pss_sha256,
           CertificateVerifyContext::Client,
           RangeMatches("certcontext"),
           RangeMatches("signature")))
@@ -7344,13 +7344,16 @@ TEST_F(ServerProtocolTest, TestCertificateVerifyNoVerifier) {
       _appendToTranscript(BufMatches("certverifyencoding")))
       .InSequence(contextSeq);
 
-  fizz::Param param = TestMessages::certificateVerify();
+  auto certVerify = TestMessages::certificateVerify();
+  certVerify.algorithm = SignatureScheme::rsa_pss_sha256;
+  fizz::Param param = std::move(certVerify);
   auto actions = getActions(detail::processEvent(state_, param));
 
   expectActions<MutateState>(actions);
   processStateMutations(actions);
   EXPECT_EQ(state_.unverifiedCertChain(), folly::none);
   EXPECT_EQ(state_.clientCert(), clientLeafCert_);
+  EXPECT_EQ(state_.clientAuthSigScheme(), SignatureScheme::rsa_pss_sha256);
   EXPECT_EQ(state_.state(), StateEnum::ExpectingFinished);
 }
 
@@ -7365,7 +7368,7 @@ TEST_F(ServerProtocolTest, TestCertificateVerifyWithVerifier) {
   EXPECT_CALL(
       *clientLeafCert_,
       _verify(
-          SignatureScheme::ecdsa_secp256r1_sha256,
+          SignatureScheme::rsa_pss_sha256,
           CertificateVerifyContext::Client,
           RangeMatches("certcontext"),
           RangeMatches("signature")))
@@ -7386,13 +7389,16 @@ TEST_F(ServerProtocolTest, TestCertificateVerifyWithVerifier) {
       _appendToTranscript(BufMatches("certverifyencoding")))
       .InSequence(contextSeq);
 
-  fizz::Param param = TestMessages::certificateVerify();
+  auto certVerify = TestMessages::certificateVerify();
+  certVerify.algorithm = SignatureScheme::rsa_pss_sha256;
+  fizz::Param param = std::move(certVerify);
   auto actions = getActions(detail::processEvent(state_, param));
 
   expectActions<MutateState>(actions);
   processStateMutations(actions);
   EXPECT_EQ(state_.unverifiedCertChain(), folly::none);
   EXPECT_EQ(state_.clientCert(), clientLeafCert_);
+  EXPECT_EQ(state_.clientAuthSigScheme(), SignatureScheme::rsa_pss_sha256);
   EXPECT_EQ(state_.state(), StateEnum::ExpectingFinished);
 }
 
