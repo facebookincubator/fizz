@@ -78,7 +78,7 @@ void printUsage() {
     << " -ciphers c1:...          (colon-separated list of ciphers in preference order. Default:\n"
     << "                           TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256)\n"
     << " -sigschemes s1:...       (colon-separated list of signature schemes in preference order.\n"
-    << " -curves c1:...           (colon-separated list of supported ECDSA curves. Default: secp256r1, x25519)\n"
+    << " -curves c1:...           (colon-separated list of supported ECDSA curves. Default: X25519MLKEM768 (if built with liboqs), secp256r1, x25519)\n"
     << " -certcompression a1:...  (enables certificate compression support for given algorithms. Default: None)\n"
     << " -early                   (enables sending early data during resumption. Default: false)\n"
     << " -padding N               (ClientHello padding in bytes. Clamps to minimum 4 bytes if more than 0. Default: 0)\n"
@@ -560,6 +560,10 @@ int fizzClientCommand(const std::vector<std::string>& args) {
       SignatureScheme::rsa_pss_sha256,
   };
   std::vector<NamedGroup> groups{
+#if FIZZ_HAVE_OQS && defined(OQS_ENABLE_KEM_ml_kem_768) && \
+    OQS_ENABLE_KEM_ml_kem_768
+      NamedGroup::X25519MLKEM768,
+#endif
       NamedGroup::secp256r1,
       NamedGroup::x25519,
   };
