@@ -23,6 +23,7 @@ fizz_cpp_unittest(
     deps = [
         "fbsource//xplat/fizz/backend:openssl",
         "fbsource//xplat/fizz/crypto:crypto",
+        "fbsource//xplat/fizz/crypto/hpke:dhkem",
         "fbsource//xplat/fizz/crypto/hpke:hpke",
         "fbsource//xplat/fizz/crypto/hpke:utils",
         "fbsource//xplat/fizz/crypto/test:TestUtil",

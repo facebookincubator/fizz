@@ -30,6 +30,7 @@ fizz_cpp_library(
     ],
     deps = [
         "fbsource//xplat/fizz/crypto:utils",
+        "fbsource//xplat/fizz/crypto/hpke:dhkem",
         "fbsource//xplat/fizz/crypto/hpke:utils",
         "fbsource//xplat/fizz/protocol:protocol",
         "fbsource//xplat/fizz/record:record",

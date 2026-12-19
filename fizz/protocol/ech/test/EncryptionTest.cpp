@@ -13,6 +13,7 @@
 #include <fizz/backend/openssl/OpenSSL.h>
 #include <fizz/backend/openssl/crypto/ECCurve.h>
 #include <fizz/crypto/Crypto.h>
+#include <fizz/crypto/hpke/DHKEM.h>
 #include <fizz/crypto/hpke/Hpke.h>
 #include <fizz/crypto/hpke/Utils.h>
 #include <fizz/protocol/DefaultFactory.h>

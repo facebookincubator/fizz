@@ -7,6 +7,7 @@
  */
 
 #include <fizz/backend/openssl/OpenSSL.h>
+#include <fizz/crypto/hpke/DHKEM.h>
 #include <fizz/crypto/hpke/Hpke.h>
 #include <fizz/crypto/hpke/Utils.h>
 #include <fizz/crypto/hpke/test/Mocks.h>

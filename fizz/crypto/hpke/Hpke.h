@@ -10,9 +10,6 @@
 
 #include <fizz/crypto/aead/Aead.h>
 #include <fizz/crypto/hpke/Context.h>
-// TODO: Update callers to include and instantiate their concrete KEM, then
-// remove this include and the exported DHKEM dependency.
-#include <fizz/crypto/hpke/DHKEM.h>
 #include <fizz/crypto/hpke/KEM.h>
 
 namespace fizz {

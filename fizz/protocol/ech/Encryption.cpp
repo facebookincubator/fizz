@@ -10,6 +10,7 @@
 #include "fizz/record/Types.h"
 
 #include <fizz/crypto/Utils.h>
+#include <fizz/crypto/hpke/DHKEM.h>
 #include <fizz/crypto/hpke/Utils.h>
 #include <fizz/protocol/Protocol.h>
 #include <fizz/protocol/ech/ECHExtensions.h>
@@ -207,7 +208,7 @@ static Status getSetupParam(
     hpke::SetupParam& ret,
     Error& err,
     const fizz::Factory& factory,
-    std::unique_ptr<DHKEM> dhkem,
+    std::unique_ptr<hpke::KEM> kem,
     hpke::KEMId kemId,
     const HpkeSymmetricCipherSuite& cipherSuite) {
   // Get suite id
@@ -230,11 +231,7 @@ static Status getSetupParam(
   FIZZ_RETURN_ON_ERROR(factory.makeAead(aead, err, suite));
 
   ret = hpke::SetupParam{
-      std::move(dhkem),
-      std::move(aead),
-      std::move(hkdf),
-      std::move(suiteId),
-      0};
+      std::move(kem), std::move(aead), std::move(hkdf), std::move(suiteId), 0};
   return Status::Success;
 }
 

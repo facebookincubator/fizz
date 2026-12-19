@@ -111,7 +111,6 @@ fizz_cpp_library(
     exported_deps = [
         "fbsource//xplat/fizz/crypto/aead:aead",
         ":context",
-        ":dhkem",
         ":kem",
     ],
 )
