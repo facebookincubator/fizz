@@ -20,6 +20,7 @@
 #include <fizz/protocol/ech/GreaseECH.h>
 #include <fizz/record/Extensions.h>
 #include <fizz/util/Logging.h>
+#include <folly/CPortability.h>
 
 using folly::Optional;
 
@@ -270,14 +271,14 @@ Actions ClientStateMachine::processWriteNewSessionTicket(
 Actions ClientStateMachine::processAppWrite(
     const State& state,
     AppWrite write) {
-  fizz::Param p = std::move(write);
+  FOLLY_UNINITIALIZED fizz::Param p = std::move(write);
   return detail::processEvent(state, p);
 }
 
 Actions ClientStateMachine::processEarlyAppWrite(
     const State& state,
     EarlyAppWrite write) {
-  fizz::Param p = std::move(write);
+  FOLLY_UNINITIALIZED fizz::Param p = std::move(write);
   return detail::processEvent(state, p);
 }
 

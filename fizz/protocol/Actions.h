@@ -106,7 +106,7 @@ template <typename ActionsType, typename... ActionType>
 FOLLY_ERASE void addAction(ActionsType& acts, ActionType&&... act) {
   using Action = typename ActionsType::value_type;
   using Arr = std::array<Action, sizeof...(ActionType)>;
-  Arr arr{{std::forward<ActionType&&>(act)...}};
+  FOLLY_UNINITIALIZED Arr arr{{std::forward<ActionType&&>(act)...}};
   addAction1(acts, folly::range(arr));
 }
 } // namespace detail

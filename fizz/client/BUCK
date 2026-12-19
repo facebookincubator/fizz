@@ -92,6 +92,7 @@ fizz_cpp_library(
         "fbsource//xplat/fizz/protocol/ech:grease_ech",
         "fbsource//xplat/fizz/record:record",
         "fbsource//xplat/fizz/util:logging",
+        "//xplat/folly:c_portability",
     ],
     exported_deps = [
         "fbsource//xplat/fizz/protocol/ech:encrypted_client_hello",
