@@ -15,6 +15,7 @@
 #cmakedefine01 FIZZ_HAVE_SODIUM
 #cmakedefine01 FIZZ_CERTIFICATE_USE_OPENSSL_CERT
 #cmakedefine01 FIZZ_HAVE_OQS
+#cmakedefine01 FIZZ_OQS_HAS_DERAND_AND_SHA3
 
 // Without libsodium, fizz::random takes random bytes from OpenSSL.
 #define FIZZ_RANDOM_USE_OPENSSL !FIZZ_HAVE_SODIUM

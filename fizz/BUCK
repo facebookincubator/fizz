@@ -27,12 +27,17 @@ fizz_cpp_library(
     propagated_pp_flags = select({
         "DEFAULT": ["-DFIZZ_HAVE_OQS"],
         "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
+    }) + select({
+        "DEFAULT": [], # @oss-only
+        # @fb-only[end= ]: "DEFAULT": ["-DFIZZ_OQS_HAS_DERAND_AND_SHA3"],
+        "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
     }),
 )
 
 export_files(
     files = [
         "cmake/CheckAtomic.cmake",
+        "cmake/CheckLibOQS.cmake",
         "cmake/FindGMock.cmake",
         "cmake/FindLibevent.cmake",
         "cmake/FindLibrt.cmake",

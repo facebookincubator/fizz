@@ -3,3 +3,4 @@
 root//fizz/experimental/crypto/exchange:oqs_key_exchange
 root//fizz/tool:fizz
 root//fizz/backend:openssl
+root//fizz/backend:liboqs_xwing

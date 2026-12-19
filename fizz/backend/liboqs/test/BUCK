@@ -1,4 +1,4 @@
-load("@fbsource//xplat/fizz:defs.bzl", "fizz_cpp_unittest")
+load("@fbsource//xplat/fizz:defs.bzl", "fizz_cpp_library", "fizz_cpp_unittest")
 
 oncall("secure_pipes")
 
@@ -12,4 +12,30 @@ fizz_cpp_unittest(
         "fbsource//xplat/fizz/util:status",
         "fbsource//xplat/folly/portability:gtest",
     ],
+)
+
+fizz_cpp_library(
+    name = "xwing_test_vectors",
+    headers = [
+        "XWingTestVectors.h",
+    ],
+    exported_deps = [
+        "fbsource//xplat/folly:range",
+    ],
+)
+
+fizz_cpp_unittest(
+    name = "mlkem768_test",
+    srcs = [
+        "MLKEM768Test.cpp",
+    ],
+    deps = [
+        "fbsource//xplat/fizz/backend:liboqs_xwing",
+        "fbsource//xplat/folly:string",
+        "fbsource//xplat/folly/portability:gtest",
+        ":xwing_test_vectors",
+    ] + select({
+        "DEFAULT": ["fbsource//third-party/liboqs:oqs"],
+        "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
+    }),
 )

@@ -45,6 +45,35 @@ fizz_cpp_library(
     }),
 )
 
+# liboqs primitives used to build composite KEMs (X-Wing).
+fizz_cpp_library(
+    name = "liboqs_xwing",
+    srcs = [
+        "liboqs/MLKEM768.cpp",
+    ],
+    headers = [
+        "liboqs/MLKEM768.h",
+    ],
+    # liboqs is a private dependency: none of the headers above include it.
+    deps = select({
+        "DEFAULT": [
+            "fbsource//third-party/liboqs:oqs",
+        ],
+        "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
+    }),
+    exported_deps = [
+        "fbsource//xplat/fizz:config",
+    ] + select({
+        "DEFAULT": [
+            "fbsource//xplat/fizz/util:status",
+            "fbsource//xplat/folly:optional",
+            "fbsource//xplat/folly:range",
+            "fbsource//xplat/folly/io:iobuf",
+        ],
+        "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
+    }),
+)
+
 fizz_cpp_library(
     name = "openssl",
     srcs = [
