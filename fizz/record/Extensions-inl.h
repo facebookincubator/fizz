@@ -225,6 +225,17 @@ getExtension(CertificateAuthorities& ret, Error& err, folly::io::Cursor& cs) {
 }
 
 template <>
+inline Status
+getExtension(RequestedTrustAnchorList& ret, Error& err, folly::io::Cursor& cs) {
+  RequestedTrustAnchorList anchors;
+  size_t len;
+  FIZZ_RETURN_ON_ERROR(
+      detail::readVector<uint16_t>(len, err, anchors.trust_anchors, cs));
+  ret = std::move(anchors);
+  return Status::Success;
+}
+
+template <>
 inline Status getExtension(
     CertificateCompressionAlgorithms& ret,
     Error& err,
@@ -452,6 +463,21 @@ inline Status encodeExtension(
   folly::io::Appender appender(ext.extension_data.get(), 10);
   FIZZ_RETURN_ON_ERROR(
       detail::writeVector<uint16_t>(err, authorities.authorities, appender));
+  ret = std::move(ext);
+  return Status::Success;
+}
+
+template <>
+inline Status encodeExtension(
+    Extension& ret,
+    Error& err,
+    const RequestedTrustAnchorList& anchors) {
+  Extension ext;
+  ext.extension_type = RequestedTrustAnchorList::extension_type;
+  ext.extension_data = folly::IOBuf::create(0);
+  folly::io::Appender appender(ext.extension_data.get(), 10);
+  FIZZ_RETURN_ON_ERROR(
+      detail::writeVector<uint16_t>(err, anchors.trust_anchors, appender));
   ret = std::move(ext);
   return Status::Success;
 }
@@ -699,6 +725,50 @@ struct Sizer<DistinguishedName> {
   template <class T>
   size_t getSize(const DistinguishedName& dn) {
     return getBufSize<uint16_t>(dn.encoded_name);
+  }
+};
+
+constexpr size_t kMaxTrustAnchorIdSize = 32;
+
+template <>
+struct Reader<TrustAnchorId> {
+  template <class T>
+  Status read(
+      size_t& ret,
+      Error& err,
+      TrustAnchorId& anchor,
+      folly::io::Cursor& cursor) {
+    ret = readBuf<uint8_t>(anchor.id, cursor);
+    const size_t size = anchor.id->computeChainDataLength();
+    if (size == 0 || size > kMaxTrustAnchorIdSize) {
+      return err.error(
+          "trust anchor ID must be 1-32 bytes", AlertDescription::decode_error);
+    }
+    return Status::Success;
+  }
+};
+
+template <>
+struct Writer<TrustAnchorId> {
+  template <class T>
+  Status
+  write(Error& err, const TrustAnchorId& anchor, folly::io::Appender& out) {
+    const size_t size = anchor.id->computeChainDataLength();
+    if (size == 0 || size > kMaxTrustAnchorIdSize) {
+      return err.error(
+          "trust anchor ID must be 1-32 bytes",
+          AlertDescription::internal_error);
+    }
+    FIZZ_RETURN_ON_ERROR(writeBuf<uint8_t>(err, anchor.id, out));
+    return Status::Success;
+  }
+};
+
+template <>
+struct Sizer<TrustAnchorId> {
+  template <class T>
+  size_t getSize(const TrustAnchorId& anchor) {
+    return getBufSize<uint8_t>(anchor.id);
   }
 };
 } // namespace detail

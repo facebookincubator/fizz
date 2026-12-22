@@ -140,6 +140,16 @@ struct CertificateAuthorities {
       ExtensionType::certificate_authorities;
 };
 
+struct TrustAnchorId {
+  Buf id;
+};
+
+struct RequestedTrustAnchorList {
+  std::vector<TrustAnchorId> trust_anchors;
+  static constexpr ExtensionType extension_type =
+      ExtensionType::trust_anchors_experimental;
+};
+
 struct CertificateCompressionAlgorithms {
   std::vector<CertificateCompressionAlgorithm> algorithms;
   static constexpr ExtensionType extension_type =

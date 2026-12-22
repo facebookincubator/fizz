@@ -104,6 +104,8 @@ std::string toString(ExtensionType extType) {
       return "thrift_parameters";
     case ExtensionType::test_extension:
       return "test_extension";
+    case ExtensionType::trust_anchors_experimental:
+      return "trust_anchors_experimental";
     case ExtensionType::delegated_credential:
       return "delegated_credential";
     case ExtensionType::encrypted_client_hello:

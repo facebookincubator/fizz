@@ -24,6 +24,8 @@ StringPiece cookie{"002c00080006636f6f6b6965"};
 StringPiece authorities{
     "002f005400520028434e3d4c696d696e616c6974792c204f553d46697a7a2c204f3d46616365626f6f6b2c20433d55530026434e3d457465726e6974792c204f553d46697a7a2c204f3d46616365626f6f6b2c20433d5553"};
 StringPiece certCompressionAlgorithms{"001b0003020001"};
+// Trust anchor IDs 40981.7.1 and 40981.7.2 (relative OIDs).
+StringPiece trustAnchors{"ff05000e000c0582c01507010582c0150702"};
 
 namespace fizz {
 namespace test {
@@ -136,6 +138,43 @@ TEST_F(ExtensionsTest, TestCertificateCompressionAlgorithms) {
   EXPECT_EQ(ext->algorithms.size(), 1);
   EXPECT_EQ(ext->algorithms[0], CertificateCompressionAlgorithm::zlib);
   checkEncode(std::move(*ext), certCompressionAlgorithms);
+}
+
+TEST_F(ExtensionsTest, TestRequestedTrustAnchorList) {
+  auto exts = getExtensions(trustAnchors);
+  folly::Optional<RequestedTrustAnchorList> ext;
+  Error err;
+  EXPECT_EQ(getExtension(ext, err, exts), Status::Success);
+
+  ASSERT_EQ(ext->trust_anchors.size(), 2);
+  EXPECT_EQ(hexlify(ext->trust_anchors[0].id->coalesce()), "82c0150701");
+  EXPECT_EQ(hexlify(ext->trust_anchors[1].id->coalesce()), "82c0150702");
+
+  checkEncode(std::move(*ext), trustAnchors);
+}
+
+TEST_F(ExtensionsTest, TestRequestedTrustAnchorListEncodeInvalidIdSize) {
+  for (const auto& id : {std::string(), std::string(33, 'a')}) {
+    RequestedTrustAnchorList anchors;
+    TrustAnchorId anchor;
+    anchor.id = folly::IOBuf::copyBuffer(id);
+    anchors.trust_anchors.push_back(std::move(anchor));
+    Extension ext;
+    Error err;
+    EXPECT_EQ(encodeExtension(ext, err, anchors), Status::Fail);
+  }
+}
+
+TEST_F(ExtensionsTest, TestRequestedTrustAnchorListDecodeInvalidIdSize) {
+  // An empty ID, and a 33-byte ID.
+  for (const auto& encoded :
+       {std::string("ff050003000100"),
+        "ff050024002221" + std::string(66, 'a')}) {
+    auto exts = getExtensions(encoded);
+    folly::Optional<RequestedTrustAnchorList> ext;
+    Error err;
+    EXPECT_EQ(getExtension(ext, err, exts), Status::Fail);
+  }
 }
 
 TEST_F(ExtensionsTest, TestBadlyFormedExtension) {
