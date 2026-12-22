@@ -28,6 +28,7 @@ fizz_cpp_library(
         ":async_self_cert",
         ":negotiator",
         ":replay_cache",
+        "//xplat/folly:c_portability",
     ],
     exported_deps = [
         "fbsource//xplat/fizz/protocol:actions",

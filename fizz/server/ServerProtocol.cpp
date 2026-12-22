@@ -19,6 +19,7 @@
 #include <fizz/server/ReplayCache.h>
 #include <fizz/server/ServerProtocol.h>
 #include <fizz/util/Workarounds.h>
+#include <folly/CPortability.h>
 #include <folly/Overload.h>
 #include <folly/tracing/StaticTracepoint.h>
 #include <algorithm>
@@ -178,7 +179,7 @@ AsyncActions ServerStateMachine::processSocketData(
           folly::none);
     }
 
-    ReadRecordLayer::ReadResult<Param> readResult;
+    FOLLY_UNINITIALIZED ReadRecordLayer::ReadResult<Param> readResult;
     Error err;
     if (state.readRecordLayer()->readEvent(
             readResult, err, buf, std::move(options)) == Status::Fail) {
@@ -196,7 +197,8 @@ AsyncActions ServerStateMachine::processSocketData(
     if (!readResult.has_value()) {
       return actions(WaitForData{readResult.sizeHint});
     }
-    fizz::Param param = std::move(readResult.message).value();
+    FOLLY_UNINITIALIZED fizz::Param param =
+        std::move(readResult.message).value();
     return detail::processEvent(state, param);
   } catch (const FizzException& e) {
     return detail::handleError(
@@ -222,14 +224,14 @@ AsyncActions ServerStateMachine::processWriteNewSessionTicket(
 AsyncActions ServerStateMachine::processAppWrite(
     const State& state,
     AppWrite write) {
-  fizz::Param param = std::move(write);
+  FOLLY_UNINITIALIZED fizz::Param param = std::move(write);
   return detail::processEvent(state, param);
 }
 
 AsyncActions ServerStateMachine::processEarlyAppWrite(
     const State& state,
     EarlyAppWrite write) {
-  fizz::Param param = std::move(write);
+  FOLLY_UNINITIALIZED fizz::Param param = std::move(write);
   return detail::processEvent(state, param);
 }
 
