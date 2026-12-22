@@ -525,6 +525,7 @@ static Status getClientHello(
     const std::vector<PskKeyExchangeMode>& supportedPskModes,
     const folly::Optional<std::string>& hostname,
     const std::vector<std::string>& supportedAlpns,
+    const std::vector<std::string>& trustAnchorIds,
     const std::vector<CertificateCompressionAlgorithm>& compressionAlgos,
     const Optional<EarlyDataParams>& earlyDataParams,
     const Buf& legacySessionId,
@@ -616,6 +617,19 @@ static Status getClientHello(
     Extension algosExt;
     TRY(encodeExtension(algosExt, ctx.err, algos));
     chlo.extensions.push_back(std::move(algosExt));
+  }
+
+  if (!trustAnchorIds.empty()) {
+    RequestedTrustAnchorList anchors;
+    anchors.trust_anchors.reserve(trustAnchorIds.size());
+    for (const auto& id : trustAnchorIds) {
+      TrustAnchorId anchor;
+      anchor.id = folly::IOBuf::copyBuffer(id);
+      anchors.trust_anchors.push_back(std::move(anchor));
+    }
+    Extension anchorsExt;
+    TRY(encodeExtension(anchorsExt, ctx.err, anchors));
+    chlo.extensions.push_back(std::move(anchorsExt));
   }
 
   if (extensions) {
@@ -1024,6 +1038,7 @@ EventHandler<ClientTypes, StateEnum::Uninitialized, Event::Connect>::handle(
       context->getSupportedPskModes(),
       sni,
       context->getSupportedAlpns(),
+      context->getTrustAnchorIds(),
       context->getSupportedCertDecompressionAlgorithms(),
       earlyDataParams,
       legacySessionId,
@@ -1881,6 +1896,7 @@ Status EventHandler<
       state.context()->getSupportedPskModes(),
       sni,
       state.context()->getSupportedAlpns(),
+      state.context()->getTrustAnchorIds(),
       state.context()->getSupportedCertDecompressionAlgorithms(),
       folly::none,
       state.legacySessionId(),

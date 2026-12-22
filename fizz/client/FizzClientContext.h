@@ -119,6 +119,17 @@ class FizzClientContext {
   }
 
   /**
+   * Sets the trust anchor IDs to advertise. Each ID must be 1-32 bytes.
+   */
+  void setTrustAnchorIds(std::vector<std::string> trustAnchorIds) {
+    trustAnchorIds_ = std::move(trustAnchorIds);
+  }
+
+  const auto& getTrustAnchorIds() const {
+    return trustAnchorIds_;
+  }
+
+  /**
    * Set the extension types to be placed in ECH OuterExtensions. Ordering does
    * not matter, but vector search is expected to be faster than unordered_set
    * at small sizes.
@@ -358,6 +369,7 @@ class FizzClientContext {
       PskKeyExchangeMode::psk_dhe_ke,
       PskKeyExchangeMode::psk_ke};
   std::vector<std::string> supportedAlpns_;
+  std::vector<std::string> trustAnchorIds_;
   std::vector<ExtensionType> echOuterExtensionTypes_ = {
       ExtensionType::key_share};
   bool sendEarlyData_{false};

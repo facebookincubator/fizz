@@ -872,6 +872,70 @@ TEST_F(ClientProtocolTest, TestConnectNoAlpn) {
           *state_.encodedClientHello(), expectedEncodedHello));
 }
 
+TEST_F(ClientProtocolTest, TestConnectTrustAnchorIds) {
+  auto id1 = folly::unhexlify("82c0150701");
+  auto id2 = folly::unhexlify("82c0150702");
+  context_->setTrustAnchorIds({id1, id2});
+  Connect connect;
+  connect.context = context_;
+  connect.verifier = verifier_;
+  connect.sni = "www.hostname.com";
+  fizz::Param param = std::move(connect);
+  auto actions = detail::processEvent(state_, param);
+  expectActions<MutateState, WriteToSocket>(actions);
+  processStateMutations(actions);
+  EXPECT_EQ(state_.state(), StateEnum::ExpectingServerHello);
+  EXPECT_NE(
+      std::find(
+          state_.requestedExtensions()->begin(),
+          state_.requestedExtensions()->end(),
+          ExtensionType::trust_anchors_experimental),
+      state_.requestedExtensions()->end());
+
+  auto chlo = getDefaultClientHello();
+  RequestedTrustAnchorList anchors;
+  for (const auto& id : {id1, id2}) {
+    TrustAnchorId anchor;
+    anchor.id = folly::IOBuf::copyBuffer(id);
+    anchors.trust_anchors.push_back(std::move(anchor));
+  }
+  Extension ext;
+  Error err;
+  EXPECT_EQ(encodeExtension(ext, err, anchors), Status::Success);
+  chlo.extensions.push_back(std::move(ext));
+  Buf expectedEncodedHello;
+  EXPECT_EQ(
+      encodeHandshake(expectedEncodedHello, err, std::move(chlo)),
+      Status::Success);
+  EXPECT_TRUE(
+      folly::IOBufEqualTo()(
+          *state_.encodedClientHello(), expectedEncodedHello));
+}
+
+TEST_F(ClientProtocolTest, TestConnectTrustAnchorIdTooLong) {
+  context_->setTrustAnchorIds({std::string(33, 'a')});
+  Connect connect;
+  connect.context = context_;
+  connect.verifier = verifier_;
+  connect.sni = "www.hostname.com";
+  fizz::Param param = std::move(connect);
+  auto actions = detail::processEvent(state_, param);
+  expectError<FizzException>(
+      actions, folly::none, "trust anchor ID must be 1-32 bytes");
+}
+
+TEST_F(ClientProtocolTest, TestConnectTrustAnchorIdEmpty) {
+  context_->setTrustAnchorIds({""});
+  Connect connect;
+  connect.context = context_;
+  connect.verifier = verifier_;
+  connect.sni = "www.hostname.com";
+  fizz::Param param = std::move(connect);
+  auto actions = detail::processEvent(state_, param);
+  expectError<FizzException>(
+      actions, folly::none, "trust anchor ID must be 1-32 bytes");
+}
+
 TEST_F(ClientProtocolTest, TestConnectExtension) {
   Connect connect;
   connect.context = context_;
