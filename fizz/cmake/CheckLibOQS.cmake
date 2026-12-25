@@ -23,3 +23,22 @@ function(check_liboqs_derand_and_sha3 result)
   ]] ${result})
   cmake_pop_check_state()
 endfunction()
+
+# The ML-KEM-768 feature macro is only defined in liboqs headers, which the
+# public fizz headers do not include.
+function(check_liboqs_ml_kem_768 result)
+  cmake_push_check_state(RESET)
+  set(CMAKE_REQUIRED_LIBRARIES OQS::oqs)
+  # Only the headers are needed, so do not link.
+  set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+  check_cxx_source_compiles([[
+    #include <oqs/oqsconfig.h>
+    #if !defined(OQS_ENABLE_KEM_ml_kem_768) || !OQS_ENABLE_KEM_ml_kem_768
+    #error "ML-KEM-768 is not enabled in this liboqs build"
+    #endif
+    int main() {
+      return 0;
+    }
+  ]] ${result})
+  cmake_pop_check_state()
+endfunction()

@@ -50,6 +50,7 @@ fizz_cpp_unittest(
         "fbsource//xplat/fizz/crypto/exchange/test:mocks",
         "fbsource//xplat/fizz/crypto/hpke/test:mocks",
         "fbsource//xplat/fizz/crypto/test:TestUtil",
+        "fbsource//xplat/fizz/protocol:default_factory",
         "fbsource//xplat/fizz/protocol/clock/test:mock_clock",
         "fbsource//xplat/fizz/protocol/ech/test:test_util",
         "fbsource//xplat/fizz/protocol/test:mocks",
