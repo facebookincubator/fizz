@@ -115,3 +115,14 @@ fizz_cpp_library(
         "fbsource//xplat/fizz/constraints:profile[mnscrypto-only]": [],
     }),
 )
+
+fizz_cpp_library(
+    name = "sha3",
+    headers = [
+        "Sha3.h",
+    ],
+    exported_deps = [
+        "fbsource//xplat/fizz/util:status",
+        "fbsource//xplat/folly:range",
+    ],
+)

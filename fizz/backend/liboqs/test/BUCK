@@ -30,7 +30,7 @@ fizz_cpp_unittest(
         "MLKEM768Test.cpp",
     ],
     deps = [
-        "fbsource//xplat/fizz/backend:liboqs_xwing",
+        "fbsource//xplat/fizz/backend:liboqs",
         "fbsource//xplat/folly:string",
         "fbsource//xplat/folly/portability:gtest",
         ":xwing_test_vectors",

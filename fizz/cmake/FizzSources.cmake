@@ -9,6 +9,7 @@ set(
     FIZZ_LIBRARY_SOURCES
         backend/libaegis/AEGISCipher.cpp
         backend/liboqs/OQSKeyExchange.cpp
+        backend/liboqs/Primitives.cpp
         backend/libsodium/crypto/exchange/X25519.cpp
         backend/openssl/certificate/CertUtils.cpp
         backend/openssl/certificate/OpenSSLCertificateVerifier.cpp
@@ -111,6 +112,7 @@ set(
         backend/libaegis/LibAEGIS.h
         backend/liboqs/LibOQS.h
         backend/liboqs/OQSKeyExchange.h
+        backend/liboqs/Primitives.h
         backend/libsodium/LibSodium.h
         backend/libsodium/crypto/exchange/X25519.h
         backend/openssl/Hasher.h
@@ -161,6 +163,7 @@ set(
         crypto/KeyDerivation.h
         crypto/Random.h
         crypto/RandomGenerator.h
+        crypto/Sha3.h
         crypto/Utils.h
         crypto/aead/Aead.h
         crypto/aead/CryptoUtil.h

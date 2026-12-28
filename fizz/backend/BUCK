@@ -26,46 +26,26 @@ fizz_cpp_library(
 fizz_cpp_library(
     name = "liboqs",
     srcs = [
+        "liboqs/MLKEM768.cpp",
         "liboqs/OQSKeyExchange.cpp",
+        "liboqs/Primitives.cpp",
     ],
     headers = [
         "liboqs/LibOQS.h",
+        "liboqs/MLKEM768.h",
         "liboqs/OQSKeyExchange.h",
+        "liboqs/Primitives.h",
     ],
     exported_deps = [
         "fbsource//xplat/fizz:config",
+        "fbsource//xplat/fizz/crypto:sha3",
     ] + select({
         "DEFAULT": [
             "fbsource//third-party/liboqs:oqs",
             "fbsource//xplat/fizz/crypto:crypto",
             "fbsource//xplat/fizz/crypto/exchange:key_exchange",
-            "fbsource//xplat/folly:memory",
-        ],
-        "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
-    }),
-)
-
-# liboqs primitives used to build composite KEMs (X-Wing).
-fizz_cpp_library(
-    name = "liboqs_xwing",
-    srcs = [
-        "liboqs/MLKEM768.cpp",
-    ],
-    headers = [
-        "liboqs/MLKEM768.h",
-    ],
-    # liboqs is a private dependency: none of the headers above include it.
-    deps = select({
-        "DEFAULT": [
-            "fbsource//third-party/liboqs:oqs",
-        ],
-        "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
-    }),
-    exported_deps = [
-        "fbsource//xplat/fizz:config",
-    ] + select({
-        "DEFAULT": [
             "fbsource//xplat/fizz/util:status",
+            "fbsource//xplat/folly:memory",
             "fbsource//xplat/folly:optional",
             "fbsource//xplat/folly:range",
             "fbsource//xplat/folly/io:iobuf",

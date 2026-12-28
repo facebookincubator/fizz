@@ -334,7 +334,7 @@ if (NOT FIZZ_HAVE_SODIUM)
 endif()
 if (NOT FIZZ_OQS_HAS_DERAND_AND_SHA3)
   list(APPEND FIZZ_HEADER_EXCLUDES
-    REGEX "/backend/liboqs/MLKEM768\\.h$" EXCLUDE)
+    REGEX "/backend/liboqs/(MLKEM768|Sha3)\\.h$" EXCLUDE)
 endif()
 foreach(dir ${FIZZ_HEADER_DIRS})
   get_filename_component(PARENT_DIR "/${dir}" DIRECTORY)
