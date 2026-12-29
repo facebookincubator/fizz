@@ -39,3 +39,35 @@ fizz_cpp_unittest(
         "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
     }),
 )
+
+fizz_cpp_library(
+    name = "xwing_test_util",
+    headers = [
+        "XWingTestUtil.h",
+    ],
+    exported_deps = [
+        "fbsource//xplat/fizz:config",
+        "fbsource//xplat/fizz/backend:liboqs",
+        "fbsource//xplat/fizz/backend:openssl",
+        "fbsource//xplat/fizz/crypto/hpke:xwing",
+    ],
+)
+
+fizz_cpp_unittest(
+    name = "xwing_kem_test",
+    srcs = [
+        "XWingKEMTest.cpp",
+    ],
+    deps = [
+        "fbsource//xplat/fizz/backend:liboqs",
+        "fbsource//xplat/fizz/crypto/exchange/test:mocks",
+        "fbsource//xplat/fizz/crypto/hpke:xwing",
+        "fbsource//xplat/folly:string",
+        "fbsource//xplat/folly/portability:gtest",
+        ":xwing_test_util",
+        ":xwing_test_vectors",
+    ] + select({
+        "DEFAULT": ["fbsource//third-party/liboqs:oqs"],
+        "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
+    }),
+)

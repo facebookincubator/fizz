@@ -75,3 +75,15 @@ fizz_cpp_unittest(
         ":mocks",
     ],
 )
+
+fizz_cpp_unittest(
+    name = "utils_test",
+    srcs = [
+        "UtilsTest.cpp",
+    ],
+    deps = [
+        "fbsource//xplat/fizz/crypto/hpke:utils",
+        "fbsource//xplat/fizz/crypto/test:TestUtil",
+        "fbsource//xplat/folly/portability:gtest",
+    ],
+)
