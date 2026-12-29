@@ -17,6 +17,7 @@ fizz_cpp_unittest(
 fizz_cpp_library(
     name = "xwing_test_vectors",
     headers = [
+        "XWingHpkeTestVector.h",
         "XWingTestVectors.h",
     ],
     exported_deps = [
@@ -70,4 +71,22 @@ fizz_cpp_unittest(
         "DEFAULT": ["fbsource//third-party/liboqs:oqs"],
         "fbsource//xplat/fizz/constraints:oqs[disabled]": [],
     }),
+)
+
+fizz_cpp_unittest(
+    name = "xwing_hpke_test",
+    srcs = [
+        "XWingHpkeTest.cpp",
+    ],
+    deps = [
+        "fbsource//xplat/fizz/backend:liboqs",
+        "fbsource//xplat/fizz/crypto/hpke:hpke",
+        "fbsource//xplat/fizz/crypto/hpke:utils",
+        "fbsource//xplat/fizz/crypto/hpke:xwing",
+        "fbsource//xplat/fizz/crypto/test:TestUtil",
+        "fbsource//xplat/folly:string",
+        "fbsource//xplat/folly/portability:gtest",
+        ":xwing_test_util",
+        ":xwing_test_vectors",
+    ],
 )
