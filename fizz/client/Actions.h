@@ -118,7 +118,7 @@ namespace detail {
 
 template <typename... Args>
 FOLLY_ERASE Actions actions(Args&&... act) {
-  Actions acts;
+  FOLLY_UNINITIALIZED Actions acts;
   fizz::detail::addAction(acts, std::forward<Args>(act)...);
   return acts;
 }

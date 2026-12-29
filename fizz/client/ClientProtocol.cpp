@@ -227,8 +227,8 @@ Actions ClientStateMachine::processSocketData(
           ReportError("attempting to process data without record layer"),
           folly::none);
     }
-    Error err;
-    ReadRecordLayer::ReadResult<Param> param;
+    FOLLY_UNINITIALIZED Error err;
+    FOLLY_UNINITIALIZED ReadRecordLayer::ReadResult<Param> param;
     if (state.readRecordLayer()->readEvent(
             param, err, buf, std::move(options)) == Status::Fail) {
       if (err.hasAlert()) {
@@ -317,9 +317,9 @@ namespace detail {
 
 Actions processEvent(const State& state, Param& param) {
   auto event = EventVisitor()(param);
-  Actions acts;
+  FOLLY_UNINITIALIZED Actions acts;
   try {
-    InvocationContext ctx;
+    FOLLY_UNINITIALIZED InvocationContext ctx;
     if (sm::StateMachine<ClientTypes>::getHandler(state.state(), event)(
             acts, ctx, state, param) == Status::Fail) {
       folly::Optional<AlertDescription> alert =

@@ -11,6 +11,7 @@
 #include <fizz/protocol/Actions.h>
 #include <fizz/server/HandshakeLogging.h>
 #include <fizz/util/Variant.h>
+#include <folly/CPortability.h>
 #include <folly/Optional.h>
 #include <folly/futures/Future.h>
 #include <folly/small_vector.h>
@@ -83,7 +84,7 @@ namespace detail {
 
 template <typename... Args>
 Actions actions(Args&&... act) {
-  Actions acts;
+  FOLLY_UNINITIALIZED Actions acts;
   fizz::detail::addAction(acts, std::forward<Args>(act)...);
   return acts;
 }

@@ -180,7 +180,7 @@ AsyncActions ServerStateMachine::processSocketData(
     }
 
     FOLLY_UNINITIALIZED ReadRecordLayer::ReadResult<Param> readResult;
-    Error err;
+    FOLLY_UNINITIALIZED Error err;
     if (state.readRecordLayer()->readEvent(
             readResult, err, buf, std::move(options)) == Status::Fail) {
       if (err.hasAlert()) {

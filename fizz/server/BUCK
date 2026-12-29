@@ -48,6 +48,7 @@ fizz_cpp_library(
         ":handshake_logging",
         ":resumption_state",
         ":server_extensions",
+        "//xplat/folly:c_portability",
     ],
 )
 
