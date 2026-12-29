@@ -6,13 +6,14 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-#include <fizz/backend/liboqs/MLKEM768.h>
+#include <fizz/backend/liboqs/Primitives.h>
+#include <fizz/fizz-config.h>
+#include <folly/portability/GTest.h>
 
 #if FIZZ_OQS_HAS_DERAND_AND_SHA3
 
 #include <fizz/backend/liboqs/test/XWingTestVectors.h>
 #include <folly/String.h>
-#include <folly/portability/GTest.h>
 #include <oqs/sha3.h>
 
 #include <algorithm>
@@ -27,34 +28,30 @@ folly::ByteRange range(const Bytes& bytes) {
       reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size());
 }
 
-std::unique_ptr<MLKEM768> makeMLKEM768() {
-  std::unique_ptr<MLKEM768> mlkem;
-  Error err;
-  FIZZ_THROW_ON_ERROR(MLKEM768::create(mlkem, err), err);
-  return mlkem;
-}
-
 // X-Wing derives its ML-KEM-768 key pair from the first 64 bytes of
 // SHAKE256(sk, 96)
 // (draft-connolly-cfrg-xwing-kem-11, expandDecapsulationKey).
-std::array<uint8_t, MLKEM768::kKeyGenSeedSize> mlkemSeedFromXWingKey(
-    folly::StringPiece skHex) {
+std::array<uint8_t, crypto_primitives::MLKEM768::kKeyGenSeedSize>
+mlkemSeedFromXWingKey(folly::StringPiece skHex) {
   std::array<uint8_t, 96> expanded{};
   const auto sk = folly::unhexlify(skHex);
   const auto skRange = range(sk);
   OQS_SHA3_shake256(
       expanded.data(), expanded.size(), skRange.data(), skRange.size());
-  std::array<uint8_t, MLKEM768::kKeyGenSeedSize> seed{};
+  std::array<uint8_t, crypto_primitives::MLKEM768::kKeyGenSeedSize> seed{};
   std::copy_n(expanded.begin(), seed.size(), seed.begin());
   return seed;
 }
 
 struct KeyPair {
-  MLKEM768::PublicKey publicKey{};
-  MLKEM768::SecretKey secretKey;
+  crypto_primitives::MLKEM768::PublicKey publicKey{};
+  crypto_primitives::MLKEM768::SecretKey secretKey;
 };
 
-void keyGen(const MLKEM768& mlkem, KeyPair& keyPair, folly::ByteRange seed) {
+void keyGen(
+    const crypto_primitives::MLKEM768& mlkem,
+    KeyPair& keyPair,
+    folly::ByteRange seed) {
   Error err;
   FIZZ_THROW_ON_ERROR(
       mlkem.keyGenFromSeed(keyPair.publicKey, keyPair.secretKey, err, seed),
@@ -71,25 +68,28 @@ class MLKEM768XWingVectorTest
 
 TEST_P(MLKEM768XWingVectorTest, KeyGenFromSeedMatchesVector) {
   const auto& vector = GetParam();
-  const auto mlkem = makeMLKEM768();
+  const auto* mlkem = mlkem768();
+  ASSERT_NE(mlkem, nullptr);
   KeyPair keyPair;
 
   keyGen(*mlkem, keyPair, range(mlkemSeedFromXWingKey(vector.sk)));
 
   EXPECT_EQ(
       folly::hexlify(keyPair.publicKey),
-      vector.pk.subpiece(0, 2 * MLKEM768::kPublicKeySize).str());
+      vector.pk.subpiece(0, 2 * crypto_primitives::MLKEM768::kPublicKeySize)
+          .str());
 }
 
 TEST_P(MLKEM768XWingVectorTest, EncapsFromSeedMatchesVectorAndDecaps) {
   const auto& vector = GetParam();
-  const auto mlkem = makeMLKEM768();
+  const auto* mlkem = mlkem768();
+  ASSERT_NE(mlkem, nullptr);
   KeyPair keyPair;
   keyGen(*mlkem, keyPair, range(mlkemSeedFromXWingKey(vector.sk)));
   const auto eseed = folly::unhexlify(vector.eseed);
-  MLKEM768::Ciphertext ciphertext{};
-  MLKEM768::SharedSecret encapsSecret;
-  MLKEM768::SharedSecret decapsSecret;
+  crypto_primitives::MLKEM768::Ciphertext ciphertext{};
+  crypto_primitives::MLKEM768::SharedSecret encapsSecret;
+  crypto_primitives::MLKEM768::SharedSecret decapsSecret;
   Error err;
 
   ASSERT_EQ(
@@ -98,7 +98,8 @@ TEST_P(MLKEM768XWingVectorTest, EncapsFromSeedMatchesVectorAndDecaps) {
           encapsSecret,
           err,
           range(keyPair.publicKey),
-          range(eseed).subpiece(0, MLKEM768::kEncapsSeedSize)),
+          range(eseed).subpiece(
+              0, crypto_primitives::MLKEM768::kEncapsSeedSize)),
       Status::Success);
   ASSERT_EQ(
       mlkem->decaps(
@@ -107,7 +108,8 @@ TEST_P(MLKEM768XWingVectorTest, EncapsFromSeedMatchesVectorAndDecaps) {
 
   EXPECT_EQ(
       folly::hexlify(ciphertext),
-      vector.ct.subpiece(0, 2 * MLKEM768::kCiphertextSize).str());
+      vector.ct.subpiece(0, 2 * crypto_primitives::MLKEM768::kCiphertextSize)
+          .str());
   EXPECT_EQ(
       folly::hexlify(encapsSecret->coalesce()),
       folly::hexlify(decapsSecret->coalesce()));
@@ -119,21 +121,32 @@ INSTANTIATE_TEST_SUITE_P(
     ::testing::ValuesIn(kXWingTestVectors));
 
 TEST(MLKEM768Test, RandomEncapsulationsDifferAndDecapsulate) {
-  const auto mlkem = makeMLKEM768();
+  const auto* mlkem = mlkem768();
+  ASSERT_NE(mlkem, nullptr);
   KeyPair keyPair;
   keyGen(*mlkem, keyPair, range(std::array<uint8_t, 64>{0x42}));
-  MLKEM768::Ciphertext ciphertext1{};
-  MLKEM768::Ciphertext ciphertext2{};
-  MLKEM768::SharedSecret encapsSecret1;
-  MLKEM768::SharedSecret encapsSecret2;
-  MLKEM768::SharedSecret decapsSecret1;
+  crypto_primitives::MLKEM768::Ciphertext ciphertext1{};
+  crypto_primitives::MLKEM768::Ciphertext ciphertext2{};
+  crypto_primitives::MLKEM768::SharedSecret encapsSecret1;
+  crypto_primitives::MLKEM768::SharedSecret encapsSecret2;
+  crypto_primitives::MLKEM768::SharedSecret decapsSecret1;
   Error err;
 
   ASSERT_EQ(
-      mlkem->encaps(ciphertext1, encapsSecret1, err, range(keyPair.publicKey)),
+      mlkem->encaps(
+          ciphertext1,
+          encapsSecret1,
+          err,
+          range(keyPair.publicKey),
+          folly::none),
       Status::Success);
   ASSERT_EQ(
-      mlkem->encaps(ciphertext2, encapsSecret2, err, range(keyPair.publicKey)),
+      mlkem->encaps(
+          ciphertext2,
+          encapsSecret2,
+          err,
+          range(keyPair.publicKey),
+          folly::none),
       Status::Success);
   ASSERT_EQ(
       mlkem->decaps(
@@ -150,15 +163,17 @@ TEST(MLKEM768Test, RandomEncapsulationsDifferAndDecapsulate) {
 }
 
 TEST(MLKEM768Test, TamperedCiphertextYieldsDifferentSecret) {
-  const auto mlkem = makeMLKEM768();
+  const auto* mlkem = mlkem768();
+  ASSERT_NE(mlkem, nullptr);
   KeyPair keyPair;
   keyGen(*mlkem, keyPair, range(std::array<uint8_t, 64>{0x42}));
-  MLKEM768::Ciphertext ciphertext{};
-  MLKEM768::SharedSecret encapsSecret;
-  MLKEM768::SharedSecret decapsSecret;
+  crypto_primitives::MLKEM768::Ciphertext ciphertext{};
+  crypto_primitives::MLKEM768::SharedSecret encapsSecret;
+  crypto_primitives::MLKEM768::SharedSecret decapsSecret;
   Error err;
   ASSERT_EQ(
-      mlkem->encaps(ciphertext, encapsSecret, err, range(keyPair.publicKey)),
+      mlkem->encaps(
+          ciphertext, encapsSecret, err, range(keyPair.publicKey), folly::none),
       Status::Success);
   ciphertext[0] ^= 0x01;
 
@@ -173,17 +188,19 @@ TEST(MLKEM768Test, TamperedCiphertextYieldsDifferentSecret) {
 }
 
 TEST(MLKEM768Test, SecureBufferClonesOutliveOriginalIOBufs) {
-  const auto mlkem = makeMLKEM768();
+  const auto* mlkem = mlkem768();
+  ASSERT_NE(mlkem, nullptr);
   KeyPair keyPair;
   keyGen(*mlkem, keyPair, range(std::array<uint8_t, 64>{0x42}));
   auto retainedSecretKey = keyPair.secretKey->clone();
   keyPair.secretKey.reset();
-  MLKEM768::Ciphertext ciphertext{};
-  MLKEM768::SharedSecret encapsSecret;
-  MLKEM768::SharedSecret decapsSecret;
+  crypto_primitives::MLKEM768::Ciphertext ciphertext{};
+  crypto_primitives::MLKEM768::SharedSecret encapsSecret;
+  crypto_primitives::MLKEM768::SharedSecret decapsSecret;
   Error err;
   ASSERT_EQ(
-      mlkem->encaps(ciphertext, encapsSecret, err, range(keyPair.publicKey)),
+      mlkem->encaps(
+          ciphertext, encapsSecret, err, range(keyPair.publicKey), folly::none),
       Status::Success);
   auto retainedEncapsSecret = encapsSecret->clone();
   encapsSecret.reset();
@@ -199,13 +216,14 @@ TEST(MLKEM768Test, SecureBufferClonesOutliveOriginalIOBufs) {
 }
 
 TEST(MLKEM768Test, RejectsWrongInputSizes) {
-  const auto mlkem = makeMLKEM768();
+  const auto* mlkem = mlkem768();
+  ASSERT_NE(mlkem, nullptr);
   KeyPair keyPair;
   keyGen(*mlkem, keyPair, range(std::array<uint8_t, 64>{0x42}));
   const std::array<uint8_t, 63> shortKeyGenSeed{};
   const std::array<uint8_t, 31> shortEncapsSeed{};
-  MLKEM768::Ciphertext ciphertext{};
-  MLKEM768::SharedSecret sharedSecret;
+  crypto_primitives::MLKEM768::Ciphertext ciphertext{};
+  crypto_primitives::MLKEM768::SharedSecret sharedSecret;
   Error err;
 
   EXPECT_EQ(
@@ -214,7 +232,11 @@ TEST(MLKEM768Test, RejectsWrongInputSizes) {
       Status::Fail);
   EXPECT_EQ(
       mlkem->encaps(
-          ciphertext, sharedSecret, err, range(keyPair.publicKey).subpiece(1)),
+          ciphertext,
+          sharedSecret,
+          err,
+          range(keyPair.publicKey).subpiece(1),
+          folly::none),
       Status::Fail);
   EXPECT_EQ(
       mlkem->encaps(

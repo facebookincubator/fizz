@@ -8,6 +8,7 @@
 set(
     FIZZ_LIBRARY_SOURCES
         backend/libaegis/AEGISCipher.cpp
+        backend/liboqs/MLKEM768.cpp
         backend/liboqs/OQSKeyExchange.cpp
         backend/liboqs/Primitives.cpp
         backend/libsodium/crypto/exchange/X25519.cpp
@@ -161,6 +162,7 @@ set(
         crypto/Hkdf.h
         crypto/Hmac.h
         crypto/KeyDerivation.h
+        crypto/MLKEM768.h
         crypto/Random.h
         crypto/RandomGenerator.h
         crypto/Sha3.h

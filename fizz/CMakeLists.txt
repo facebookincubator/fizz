@@ -131,10 +131,6 @@ if(aegis_FOUND)
 endif()
 
 include(FizzSources)
-if (FIZZ_OQS_HAS_DERAND_AND_SHA3)
-  list(APPEND FIZZ_LIBRARY_SOURCES backend/liboqs/MLKEM768.cpp)
-  list(APPEND FIZZ_LIBRARY_HEADERS backend/liboqs/MLKEM768.h)
-endif()
 if (NOT FIZZ_HAVE_SODIUM)
   list(REMOVE_ITEM FIZZ_LIBRARY_SOURCES
     backend/libsodium/crypto/exchange/X25519.cpp)
@@ -331,10 +327,6 @@ install(
 set(FIZZ_HEADER_EXCLUDES PATTERN "test" EXCLUDE)
 if (NOT FIZZ_HAVE_SODIUM)
   list(APPEND FIZZ_HEADER_EXCLUDES PATTERN "libsodium" EXCLUDE)
-endif()
-if (NOT FIZZ_OQS_HAS_DERAND_AND_SHA3)
-  list(APPEND FIZZ_HEADER_EXCLUDES
-    REGEX "/backend/liboqs/(MLKEM768|Sha3)\\.h$" EXCLUDE)
 endif()
 foreach(dir ${FIZZ_HEADER_DIRS})
   get_filename_component(PARENT_DIR "/${dir}" DIRECTORY)

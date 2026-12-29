@@ -126,3 +126,16 @@ fizz_cpp_library(
         "fbsource//xplat/folly:range",
     ],
 )
+
+fizz_cpp_library(
+    name = "mlkem768",
+    headers = [
+        "MLKEM768.h",
+    ],
+    exported_deps = [
+        "fbsource//xplat/fizz/util:status",
+        "fbsource//xplat/folly:optional",
+        "fbsource//xplat/folly:range",
+        "fbsource//xplat/folly/io:iobuf",
+    ],
+)

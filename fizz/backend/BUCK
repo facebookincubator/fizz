@@ -32,12 +32,12 @@ fizz_cpp_library(
     ],
     headers = [
         "liboqs/LibOQS.h",
-        "liboqs/MLKEM768.h",
         "liboqs/OQSKeyExchange.h",
         "liboqs/Primitives.h",
     ],
     exported_deps = [
         "fbsource//xplat/fizz:config",
+        "fbsource//xplat/fizz/crypto:mlkem768",
         "fbsource//xplat/fizz/crypto:sha3",
     ] + select({
         "DEFAULT": [

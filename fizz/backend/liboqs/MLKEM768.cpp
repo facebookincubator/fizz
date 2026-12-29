@@ -6,14 +6,16 @@
  *  LICENSE file in the root directory of this source tree.
  */
 
-#include <fizz/backend/liboqs/MLKEM768.h>
+#include <fizz/backend/liboqs/Primitives.h>
+#include <fizz/fizz-config.h>
 
 #if FIZZ_OQS_HAS_DERAND_AND_SHA3
-
 #include <oqs/kem.h>
+#endif
 
 namespace fizz::liboqs {
 
+#if FIZZ_OQS_HAS_DERAND_AND_SHA3
 namespace {
 
 struct SecureAllocationDeleter {
@@ -29,33 +31,55 @@ struct SecureAllocationDeleter {
 
 using SecureAllocation = std::unique_ptr<uint8_t[], SecureAllocationDeleter>;
 
-std::unique_ptr<folly::IOBuf> makeSecureBuffer(size_t size) {
+static std::unique_ptr<folly::IOBuf> makeSecureBuffer(size_t size) {
   auto allocation =
       SecureAllocation{new uint8_t[size], SecureAllocationDeleter{size}};
   return folly::IOBuf::takeOwnership(std::move(allocation), size);
 }
 
-Status checkSize(Error& err, folly::ByteRange input, size_t expected) {
+static Status checkSize(Error& err, folly::ByteRange input, size_t expected) {
   if (input.size() != expected) {
     return err.error("invalid input: wrong size");
   }
   return Status::Success;
 }
 
-} // namespace
+class MLKEM768 final : public crypto_primitives::MLKEM768 {
+ public:
+  MLKEM768() : kem_{OQS_KEM_new(OQS_KEM_alg_ml_kem_768)} {}
 
-void MLKEM768::KemDeleter::operator()(OQS_KEM* kem) const {
-  OQS_KEM_free(kem);
-}
-
-Status MLKEM768::create(std::unique_ptr<MLKEM768>& ret, Error& err) {
-  std::unique_ptr<OQS_KEM, KemDeleter> kem{OQS_KEM_new(OQS_KEM_alg_ml_kem_768)};
-  if (!kem) {
-    return err.error("ML-KEM-768 is not enabled in this liboqs build");
+  bool isInitialized() const {
+    return kem_ != nullptr;
   }
-  ret.reset(new MLKEM768(std::move(kem)));
-  return Status::Success;
-}
+
+  Status keyGenFromSeed(
+      PublicKey& publicKey,
+      SecretKey& secretKey,
+      Error& err,
+      folly::ByteRange seed) const override;
+
+  Status encaps(
+      Ciphertext& ciphertext,
+      SharedSecret& sharedSecret,
+      Error& err,
+      folly::ByteRange publicKey,
+      folly::Optional<folly::ByteRange> seed) const override;
+
+  Status decaps(
+      SharedSecret& sharedSecret,
+      Error& err,
+      folly::ByteRange secretKey,
+      folly::ByteRange ciphertext) const override;
+
+ private:
+  struct KemDeleter {
+    void operator()(OQS_KEM* kem) const {
+      OQS_KEM_free(kem);
+    }
+  };
+
+  std::unique_ptr<OQS_KEM, KemDeleter> kem_;
+};
 
 Status MLKEM768::keyGenFromSeed(
     PublicKey& publicKey,
@@ -69,7 +93,7 @@ Status MLKEM768::keyGenFromSeed(
           publicKey.data(),
           generatedSecretKey->writableData(),
           seed.data()) != OQS_SUCCESS) {
-    return err.error("ML-KEM-768 key generation failed");
+    return err.error("mlkem768 key generation failed");
   }
   secretKey = std::move(generatedSecretKey);
   return Status::Success;
@@ -99,7 +123,7 @@ Status MLKEM768::encaps(
             generatedSharedSecret->writableData(),
             publicKey.data());
   if (status != OQS_SUCCESS) {
-    return err.error("ML-KEM-768 encapsulation failed");
+    return err.error("mlkem768 encapsulation failed");
   }
   sharedSecret = std::move(generatedSharedSecret);
   return Status::Success;
@@ -118,12 +142,22 @@ Status MLKEM768::decaps(
           generatedSharedSecret->writableData(),
           ciphertext.data(),
           secretKey.data()) != OQS_SUCCESS) {
-    return err.error("ML-KEM-768 decapsulation failed");
+    return err.error("mlkem768 decapsulation failed");
   }
   sharedSecret = std::move(generatedSharedSecret);
   return Status::Success;
 }
 
-} // namespace fizz::liboqs
-
+} // namespace
 #endif
+
+const crypto_primitives::MLKEM768* mlkem768() {
+#if FIZZ_OQS_HAS_DERAND_AND_SHA3
+  static const MLKEM768 instance;
+  return instance.isInitialized() ? &instance : nullptr;
+#else
+  return nullptr;
+#endif
+}
+
+} // namespace fizz::liboqs
