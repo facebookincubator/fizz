@@ -47,6 +47,7 @@ set(
         crypto/hpke/Hkdf.cpp
         crypto/hpke/Hpke.cpp
         crypto/hpke/Utils.cpp
+        crypto/hpke/XWingKEM.cpp
         experimental/client/BatchSignaturePeerCert.cpp
         experimental/ktls/AsyncFizzBaseKTLS.cpp
         experimental/ktls/AsyncKTLSSocket.cpp
@@ -180,6 +181,7 @@ set(
         crypto/hpke/KEM.h
         crypto/hpke/Types.h
         crypto/hpke/Utils.h
+        crypto/hpke/XWingKEM.h
         experimental/batcher/Batcher.h
         experimental/client/BatchSignaturePeerCert.h
         experimental/crypto/BatchSignature.h

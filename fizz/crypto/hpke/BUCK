@@ -114,3 +114,24 @@ fizz_cpp_library(
         ":kem",
     ],
 )
+
+fizz_cpp_library(
+    name = "xwing",
+    srcs = [
+        "XWingKEM.cpp",
+    ],
+    headers = [
+        "XWingKEM.h",
+    ],
+    deps = [
+        "fbsource//xplat/fizz/crypto:utils",
+        "fbsource//xplat/folly:scope_guard",
+    ],
+    exported_deps = [
+        "fbsource//xplat/fizz/crypto:mlkem768",
+        "fbsource//xplat/fizz/crypto:sha3",
+        "fbsource//xplat/fizz/crypto/exchange:key_exchange",
+        "fbsource//xplat/folly:optional",
+        ":kem",
+    ],
+)

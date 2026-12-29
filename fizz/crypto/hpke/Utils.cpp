@@ -188,6 +188,9 @@ Status nenc(size_t& ret, Error& err, KEMId kemId) {
     case KEMId::x25519:
       ret = 32;
       return Status::Success;
+    case KEMId::xwing:
+      ret = 1120;
+      return Status::Success;
     default:
       return err.error("unknown or invalid kem");
   }

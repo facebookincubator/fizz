@@ -21,6 +21,7 @@ enum class KEMId : uint16_t {
   secp521r1 = 0x0012,
   x25519 = 0x0020,
   x448 = 0x0021,
+  xwing = 0x647A,
 };
 
 enum class KDFId : uint16_t {
