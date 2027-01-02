@@ -12,6 +12,7 @@
 #include <fizz/crypto/exchange/test/Mocks.h>
 #include <fizz/crypto/hpke/test/Mocks.h>
 #include <fizz/crypto/test/TestUtil.h>
+#include <fizz/protocol/DefaultFactory.h>
 #include <fizz/protocol/clock/test/Mocks.h>
 #include <fizz/protocol/ech/test/TestUtil.h>
 #include <fizz/protocol/test/Mocks.h>
@@ -4892,6 +4893,23 @@ TEST(FizzServerContextTest, SupportedGroupsBraceOverloads) {
 
   context.setSupportedGroups({});
   EXPECT_TRUE(context.getSupportedGroups().empty());
+}
+
+TEST(FizzServerContextTest, DefaultGroupsIncludeHybridWhenAvailable) {
+  std::unique_ptr<KeyExchange> kex;
+  Error err;
+  const bool available =
+      DefaultFactory().makeKeyExchange(
+          kex, err, NamedGroup::X25519MLKEM768, KeyExchangeRole::Server) ==
+      Status::Success;
+
+  std::vector<std::vector<NamedGroup>> expectedGroups = {
+      {NamedGroup::x25519}, {NamedGroup::secp256r1}};
+  if (available) {
+    expectedGroups.insert(expectedGroups.begin(), {NamedGroup::X25519MLKEM768});
+  }
+  FizzServerContext context;
+  EXPECT_EQ(context.getSupportedGroups(), expectedGroups);
 }
 
 TEST_F(ServerProtocolTest, TestClientHelloEqualGroupPreferences) {

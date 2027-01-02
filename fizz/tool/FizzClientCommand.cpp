@@ -560,8 +560,7 @@ int fizzClientCommand(const std::vector<std::string>& args) {
       SignatureScheme::rsa_pss_sha256,
   };
   std::vector<NamedGroup> groups{
-#if FIZZ_HAVE_OQS && defined(OQS_ENABLE_KEM_ml_kem_768) && \
-    OQS_ENABLE_KEM_ml_kem_768
+#if FIZZ_HAVE_OQS_ML_KEM_768
       NamedGroup::X25519MLKEM768,
 #endif
       NamedGroup::secp256r1,

@@ -49,6 +49,7 @@ fizz_cpp_unittest(
     deps = [
         "fbsource//xplat/fizz/client:fizz_client_context",
         "fbsource//xplat/fizz/client:protocol",
+        "fbsource//xplat/fizz/protocol:default_factory",
         "fbsource//xplat/fizz/protocol/test:mocks",
         "fbsource//xplat/fizz/protocol/test:protocol_test",
         "fbsource//xplat/folly/portability:gmock",

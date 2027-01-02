@@ -11,6 +11,7 @@
 
 #include <fizz/client/ClientProtocol.h>
 #include <fizz/client/FizzClientContext.h>
+#include <fizz/protocol/DefaultFactory.h>
 #include <fizz/protocol/test/Mocks.h>
 #include <fizz/protocol/test/ProtocolTest.h>
 
@@ -118,6 +119,26 @@ TEST_F(FizzClientContextTest, TestValidateSuccess) {
 
   Error err;
   EXPECT_NO_THROW(FIZZ_THROW_ON_ERROR(context_->validate(err), err));
+}
+
+TEST_F(FizzClientContextTest, TestDefaultGroupsIncludeHybridWhenAvailable) {
+  std::unique_ptr<KeyExchange> kex;
+  Error err;
+  const bool available =
+      DefaultFactory().makeKeyExchange(
+          kex, err, NamedGroup::X25519MLKEM768, KeyExchangeRole::Client) ==
+      Status::Success;
+
+  std::vector<NamedGroup> expectedGroups = {
+      NamedGroup::x25519, NamedGroup::secp256r1};
+  std::vector<NamedGroup> expectedShares = {NamedGroup::x25519};
+  if (available) {
+    expectedGroups.insert(expectedGroups.begin(), NamedGroup::X25519MLKEM768);
+    expectedShares.insert(expectedShares.begin(), NamedGroup::X25519MLKEM768);
+  }
+  FizzClientContext context;
+  EXPECT_EQ(context.getSupportedGroups(), expectedGroups);
+  EXPECT_EQ(context.getDefaultShares(), expectedShares);
 }
 } // namespace test
 } // namespace client
